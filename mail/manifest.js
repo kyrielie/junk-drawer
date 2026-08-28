@@ -20,7 +20,7 @@ export const MANIFEST = [
 
   {
     id:            'postcard-mom-01',
-    src:           'mail/postcard-mom-01.html',
+    src:           'mail/postcards/postcard-mom-01.html',
     senderId:      'mom',
     postmarkIndex: 0,
     top:           180,
@@ -34,7 +34,7 @@ export const MANIFEST = [
 
   {
     id:            'postcard-friend-01',
-    src:           'mail/postcard-friend-01.html',
+    src:           'mail/postcards/postcard-friend-01.html',
     senderId:      'friend',
     postmarkIndex: 1,
     top:           140,
@@ -48,7 +48,7 @@ export const MANIFEST = [
 
   {
     id:            'envelope-landlord-01',
-    src:           'mail/envelope-landlord-01.html',
+    src:           'mail/envelopes/envelope-landlord-01.html',
     senderId:      'landlord',
     postmarkIndex: 11,
     top:           220,
@@ -62,7 +62,7 @@ export const MANIFEST = [
 
   {
     id:            'mailer-video-01',
-    src:           'mail/mailer-video-01.html',
+    src:           'mail/mailers/mailer-video-01.html',
     senderId:      'video',
     postmarkIndex: 12,
     top:           200,
@@ -76,7 +76,7 @@ export const MANIFEST = [
 
   {
     id:            'letter-ex-01',
-    src:           'mail/letter-ex-01.html',
+    src:           'mail/letters/letter-ex-01.html',
     senderId:      'ex',
     postmarkIndex: 8,
     top:           160,
@@ -90,7 +90,7 @@ export const MANIFEST = [
 
   {
     id:            'greeting-card-friend-01',
-    src:           'mail/greeting-card-friend-01.html',
+    src:           'mail/cards/greeting-card-friend-01.html',
     senderId:      'friend',
     postmarkIndex: 9,
     top:           190,
@@ -104,7 +104,7 @@ export const MANIFEST = [
 
   {
     id:            'envelope-dentist-01',
-    src:           'mail/envelope-dentist-01.html',
+    src:           'mail/envelopes/envelope-dentist-01.html',
     senderId:      'dentist',
     postmarkIndex: 4,
     top:           150,
@@ -120,7 +120,7 @@ export const MANIFEST = [
 
   {
     id:            'postcard-nursery-01',
-    src:           'mail/postcard-nursery-01.html',
+    src:           'mail/postcards/postcard-nursery-01.html',
     senderId:      'nursery',
     postmarkIndex: 2,
     top:           170,
@@ -134,7 +134,7 @@ export const MANIFEST = [
 
   {
     id:            'mailer-aol-01',
-    src:           'mail/mailer-aol-01.html',
+    src:           'mail/mailers/mailer-aol-01.html',
     senderId:      'aol',
     postmarkIndex: 3,
     top:           145,
@@ -148,7 +148,7 @@ export const MANIFEST = [
 
   {
     id:            'mailer-columbia-01',
-    src:           'mail/mailer-columbia-01.html',
+    src:           'mail/mailers/mailer-columbia-01.html',
     senderId:      'columbia',
     postmarkIndex: 5,
     top:           215,
@@ -162,7 +162,7 @@ export const MANIFEST = [
 
   {
     id:            'envelope-credit-01',
-    src:           'mail/envelope-credit-01.html',
+    src:           'mail/envelopes/envelope-credit-01.html',
     senderId:      'credit',
     postmarkIndex: 6,
     top:           185,
@@ -176,7 +176,7 @@ export const MANIFEST = [
 
   {
     id:            'circular-grocery-01',
-    src:           'mail/circular-grocery-01.html',
+    src:           'mail/misc/circular-grocery-01.html',
     senderId:      'grocery',
     postmarkIndex: 7,
     top:           230,
@@ -189,7 +189,7 @@ export const MANIFEST = [
 
   {
     id:            'summons-court-01',
-    src:           'mail/summons-court-01.html',
+    src:           'mail/misc/summons-court-01.html',
     senderId:      'court',
     postmarkIndex: 10,
     top:           155,
@@ -203,7 +203,7 @@ export const MANIFEST = [
 
   {
     id:            'envelope-charity-01',
-    src:           'mail/envelope-charity-01.html',
+    src:           'mail/envelopes/envelope-charity-01.html',
     senderId:      'charity',
     postmarkIndex: 13,
     top:           205,
@@ -217,7 +217,7 @@ export const MANIFEST = [
 
   {
     id:            'envelope-valpak-01',
-    src:           'mail/envelope-valpak-01.html',
+    src:           'mail/envelopes/envelope-valpak-01.html',
     senderId:      'valpak',
     postmarkIndex: 14,
     top:           175,
@@ -231,7 +231,7 @@ export const MANIFEST = [
 
   {
     id:            'card-wedding-01',
-    src:           'mail/card-wedding-01.html',
+    src:           'mail/cards/card-wedding-01.html',
     senderId:      'wedding',
     postmarkIndex: 15,
     top:           195,
@@ -245,7 +245,7 @@ export const MANIFEST = [
 
   {
     id:            'mailer-campaign-01',
-    src:           'mail/mailer-campaign-01.html',
+    src:           'mail/mailers/mailer-campaign-01.html',
     senderId:      'campaign',
     postmarkIndex: 17,
     top:           165,
@@ -266,7 +266,7 @@ export const MANIFEST = [
 
   {
     id:            'postcard-scenic-01',
-    src:           'mail/postcard-scenic-01.html',
+    src:           'mail/postcards/postcard-scenic-01.html',
     senderId:      'mom',
     postmarkIndex: 6,
     top:           85,
@@ -279,7 +279,7 @@ export const MANIFEST = [
   },
   {
     id:            'clipping-dispatch-01',
-    src:           'mail/clipping-dispatch-01.html',
+    src:           'mail/clippings/clipping-dispatch-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           95,
@@ -291,7 +291,7 @@ export const MANIFEST = [
   },
   {
     id:            'letter-found-01',
-    src:           'mail/letter-found-01.html',
+    src:           'mail/letters/letter-found-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           105,
@@ -303,7 +303,7 @@ export const MANIFEST = [
   },
   {
     id:            'menu-restaurant-01',
-    src:           'mail/menu-restaurant-01.html',
+    src:           'mail/misc/menu-restaurant-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           115,
@@ -315,7 +315,7 @@ export const MANIFEST = [
   },
   {
     id:            'mailer-clearance-01',
-    src:           'mail/mailer-clearance-01.html',
+    src:           'mail/mailers/mailer-clearance-01.html',
     senderId:      null,
     postmarkIndex: 5,
     top:           125,
@@ -327,7 +327,7 @@ export const MANIFEST = [
   },
   {
     id:            'postcard-city-01',
-    src:           'mail/postcard-city-01.html',
+    src:           'mail/postcards/postcard-city-01.html',
     senderId:      'ex',
     postmarkIndex: 3,
     top:           135,
@@ -340,7 +340,7 @@ export const MANIFEST = [
   },
   {
     id:            'clipping-classifieds-01',
-    src:           'mail/clipping-classifieds-01.html',
+    src:           'mail/clippings/clipping-classifieds-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           145,
@@ -352,7 +352,7 @@ export const MANIFEST = [
   },
   {
     id:            'mailer-seeds-01',
-    src:           'mail/mailer-seeds-01.html',
+    src:           'mail/mailers/mailer-seeds-01.html',
     senderId:      null,
     postmarkIndex: 2,
     top:           155,
@@ -364,7 +364,7 @@ export const MANIFEST = [
   },
   {
     id:            'envelope-airmail-01',
-    src:           'mail/envelope-airmail-01.html',
+    src:           'mail/envelopes/envelope-airmail-01.html',
     senderId:      null,
     postmarkIndex: 6,
     top:           165,
@@ -377,7 +377,7 @@ export const MANIFEST = [
   },
   {
     id:            'photo-polaroid-01',
-    src:           'mail/photo-polaroid-01.html',
+    src:           'mail/photos/photo-polaroid-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           175,
@@ -389,7 +389,7 @@ export const MANIFEST = [
   },
   {
     id:            'note-reminders-01',
-    src:           'mail/note-reminders-01.html',
+    src:           'mail/notes/note-reminders-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           185,
@@ -401,7 +401,7 @@ export const MANIFEST = [
   },
   {
     id:            'postcard-beach-01',
-    src:           'mail/postcard-beach-01.html',
+    src:           'mail/postcards/postcard-beach-01.html',
     senderId:      'friend',
     postmarkIndex: 5,
     top:           195,
@@ -414,7 +414,7 @@ export const MANIFEST = [
   },
   {
     id:            'note-ps-01',
-    src:           'mail/note-ps-01.html',
+    src:           'mail/notes/note-ps-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           205,
@@ -426,7 +426,7 @@ export const MANIFEST = [
   },
   {
     id:            'postcard-forest-01',
-    src:           'mail/postcard-forest-01.html',
+    src:           'mail/postcards/postcard-forest-01.html',
     senderId:      'dentist',
     postmarkIndex: 7,
     top:           215,
@@ -439,7 +439,7 @@ export const MANIFEST = [
   },
   {
     id:            'clipping-lifestyle-01',
-    src:           'mail/clipping-lifestyle-01.html',
+    src:           'mail/clippings/clipping-lifestyle-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           225,
@@ -451,7 +451,7 @@ export const MANIFEST = [
   },
   {
     id:            'letter-personal-01',
-    src:           'mail/letter-personal-01.html',
+    src:           'mail/letters/letter-personal-01.html',
     senderId:      'video',
     postmarkIndex: 12,
     top:           235,
@@ -463,7 +463,7 @@ export const MANIFEST = [
   },
   {
     id:            'mailer-magazine-01',
-    src:           'mail/mailer-magazine-01.html',
+    src:           'mail/mailers/mailer-magazine-01.html',
     senderId:      null,
     postmarkIndex: 10,
     top:           85,
@@ -475,7 +475,7 @@ export const MANIFEST = [
   },
   {
     id:            'clipping-recipe-01',
-    src:           'mail/clipping-recipe-01.html',
+    src:           'mail/clippings/clipping-recipe-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           95,
@@ -487,7 +487,7 @@ export const MANIFEST = [
   },
   {
     id:            'photo-polaroid-02',
-    src:           'mail/photo-polaroid-02.html',
+    src:           'mail/photos/photo-polaroid-02.html',
     senderId:      null,
     postmarkIndex: null,
     top:           105,
@@ -499,7 +499,7 @@ export const MANIFEST = [
   },
   {
     id:            'note-about-01',
-    src:           'mail/note-about-01.html',
+    src:           'mail/notes/note-about-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           115,
@@ -511,7 +511,7 @@ export const MANIFEST = [
   },
   {
     id:            'greeting-card-seasonal-01',
-    src:           'mail/greeting-card-seasonal-01.html',
+    src:           'mail/cards/greeting-card-seasonal-01.html',
     senderId:      'landlord',
     postmarkIndex: 13,
     top:           125,
@@ -524,7 +524,7 @@ export const MANIFEST = [
   },
   {
     id:            'clipping-newsletter-01',
-    src:           'mail/clipping-newsletter-01.html',
+    src:           'mail/clippings/clipping-newsletter-01.html',
     senderId:      null,
     postmarkIndex: null,
     top:           135,
@@ -536,7 +536,7 @@ export const MANIFEST = [
   },
   {
     id:            'mailer-sweepstakes-01',
-    src:           'mail/mailer-sweepstakes-01.html',
+    src:           'mail/mailers/mailer-sweepstakes-01.html',
     senderId:      null,
     postmarkIndex: 11,
     top:           145,
@@ -548,7 +548,7 @@ export const MANIFEST = [
   },
   {
     id:            'mailer-bookclub-01',
-    src:           'mail/mailer-bookclub-01.html',
+    src:           'mail/mailers/mailer-bookclub-01.html',
     senderId:      null,
     postmarkIndex: 10,
     top:           155,
@@ -560,7 +560,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-pen',
-    src:           'mail/obj-pen.html',
+    src:           'mail/objects/obj-pen.html',
     senderId:      null,
     postmarkIndex: null,
     top:           165,
@@ -573,7 +573,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-letter-opener',
-    src:           'mail/obj-letter-opener.html',
+    src:           'mail/objects/obj-letter-opener.html',
     senderId:      null,
     postmarkIndex: null,
     top:           175,
@@ -586,7 +586,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-wax-seal',
-    src:           'mail/obj-wax-seal.html',
+    src:           'mail/objects/obj-wax-seal.html',
     senderId:      null,
     postmarkIndex: null,
     top:           185,
@@ -599,7 +599,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-stamp-strip',
-    src:           'mail/obj-stamp-strip.html',
+    src:           'mail/objects/obj-stamp-strip.html',
     senderId:      null,
     postmarkIndex: null,
     top:           195,
@@ -612,7 +612,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-stamp-eagle',
-    src:           'mail/obj-stamp-eagle.html',
+    src:           'mail/objects/obj-stamp-eagle.html',
     senderId:      null,
     postmarkIndex: null,
     top:           205,
@@ -625,7 +625,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-postmark-deco',
-    src:           'mail/obj-postmark-deco.html',
+    src:           'mail/objects/obj-postmark-deco.html',
     senderId:      null,
     postmarkIndex: null,
     top:           215,
@@ -638,7 +638,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-pencil',
-    src:           'mail/obj-pencil.html',
+    src:           'mail/objects/obj-pencil.html',
     senderId:      null,
     postmarkIndex: null,
     top:           225,
@@ -651,7 +651,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-airmail-label',
-    src:           'mail/obj-airmail-label.html',
+    src:           'mail/objects/obj-airmail-label.html',
     senderId:      null,
     postmarkIndex: null,
     top:           235,
@@ -664,7 +664,7 @@ export const MANIFEST = [
   },
   {
     id:            'obj-return-labels',
-    src:           'mail/obj-return-labels.html',
+    src:           'mail/objects/obj-return-labels.html',
     senderId:      null,
     postmarkIndex: null,
     top:           85,

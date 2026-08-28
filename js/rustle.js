@@ -14,7 +14,7 @@
  *   — Pull-tab reveal mechanic
  *   — Mailer open/close
  *   — Letter overlay (modal)
- *   — "Send to drawer" — moves pieces from #canvas into #drawer-pile
+ *   — "Send to drawer" — moves pieces from #drawer-interior into #desk
  *   — POSTNET barcode generation
  *
  * NOTE: parallax.js has been removed. setTransform() no longer reads
@@ -381,8 +381,8 @@ function hashStr(str) {
 }
 
 function sendToDrawer(pieceEl) {
-  const drawerPile = document.getElementById('drawer-pile');
-  const emptyLabel = document.getElementById('drawer-pile-empty');
+  const drawerPile = document.getElementById('desk');
+  const emptyLabel = document.getElementById('desk-empty');
   if (!drawerPile) return;
 
   const h    = hashStr(pieceEl.id || String(Math.random()));
@@ -420,8 +420,8 @@ function sendToDrawer(pieceEl) {
 // ── ZOOM & FLIP ────────────────────────────────────────────────────────────────
 //
 // Replaces the old "click piece -> open a modal overlay" flow. Tapping a
-// piece enlarges it in place (still inside its current container — #canvas
-// or #drawer-pile — just scaled via setTransform, never removed from the
+// piece enlarges it in place (still inside its current container — #drawer-interior
+// or #desk — just scaled via setTransform, never removed from the
 // DOM). Tapping it again, or its flip button, flips to the back face for
 // pieces that have one (manifest entry.flip: 'rotate' | 'rise', surfaced
 // here as piece.dataset.flip by loader.js). Pieces with no back still zoom,
@@ -649,7 +649,7 @@ export function generateBarcode(el) {
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 function init() {
-  const canvas = document.getElementById('canvas');
+  const canvas = document.getElementById('drawer-interior');
   if (!canvas) return;
 
   canvas.querySelectorAll('.mail-piece').forEach(piece => {
@@ -664,7 +664,7 @@ function init() {
   bindPullTabs(canvas);
   canvas.querySelectorAll('.barcode[data-zip]').forEach(generateBarcode);
 
-  if (canvas.classList.contains('canvas--pile')) {
+  if (canvas.classList.contains('drawer-interior--pile')) {
     refreshLiftable(canvas);
   }
 }

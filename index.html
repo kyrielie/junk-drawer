@@ -23,10 +23,10 @@
 <body>
 
   <!-- ══════════════════════════════════════════════════════════════════════
-       CANVAS — the desk surface, visible on load under the drawer.
+       DRAWER-INTERIOR — the inside of the drawer, revealed after pulling.
        Mail pile lives here. Drawer slides down over it on close.
        ══════════════════════════════════════════════════════════════════════ -->
-  <div id="canvas" class="canvas--pile" role="main"
+  <div id="drawer-interior" class="drawer-interior--pile" role="main"
        aria-label="Pile of mail on the desk">
     <!-- loader.js injects .mail-piece elements here -->
   </div>
@@ -38,7 +38,7 @@
   <!-- ══════════════════════════════════════════════════════════════════════
        DRAWER — the front face. Sits on top covering the desk on load.
        Pull tab at top; pulling slides drawer DOWN revealing desk below.
-       "Send to drawer" moves pieces from #canvas INTO #drawer-pile.
+       "Send to drawer" moves pieces from #drawer-interior INTO #desk.
        ══════════════════════════════════════════════════════════════════════ -->
   <div id="drawer" aria-hidden="true" role="complementary" aria-label="Mail drawer">
 
@@ -51,9 +51,9 @@
       </div>
 
       <!-- ── DRAWER PILE — pieces sent here from the desk ── -->
-      <div id="drawer-pile" aria-label="Mail sorted into the drawer">
+      <div id="desk" aria-label="Mail sorted into the drawer">
         <!-- rustle.js injects pieces here when "Send to drawer" is clicked -->
-        <div id="drawer-pile-empty" aria-hidden="true">
+        <div id="desk-empty" aria-hidden="true">
           <span>drawer is empty</span>
         </div>
       </div>
@@ -64,7 +64,7 @@
           id="pull-tab"
           aria-label="Pull the drawer open to reveal the desk"
           aria-expanded="false"
-          aria-controls="canvas"
+          aria-controls="drawer-interior"
         >
           <svg
             id="pull-tab-svg"
@@ -108,168 +108,7 @@
 
   <script type="module" src="js/loader.js"></script>
   <script type="module" src="js/rustle.js"></script>
-
-  <script>
-  // ── DRAWER PULL MECHANIC ──────────────────────────────────────────────────
-  (function () {
-    var drawer   = document.getElementById('drawer');
-    var tab      = document.getElementById('pull-tab');
-    var canvas   = document.getElementById('canvas');
-    var isOpen   = false;
-
-    var dragStart   = null;
-    var dragCurrent = 0;
-    var dragging    = false;
-
-    function openDrawer(animate) {
-      if (isOpen) return;
-      isOpen = true;
-      drawer.classList.add(animate === false ? 'drawer--open-instant' : 'drawer--open');
-      drawer.setAttribute('aria-hidden', 'true');
-      canvas.setAttribute('aria-hidden', 'false');
-      tab.setAttribute('aria-expanded', 'true');
-      document.dispatchEvent(new CustomEvent('drawer:open'));
-      setTimeout(function () { addRetractHandle(); }, animate === false ? 0 : 1100);
-    }
-
-    function closeDrawer() {
-      if (!isOpen) return;
-      isOpen = false;
-      drawer.classList.remove('drawer--open', 'drawer--open-instant');
-      drawer.classList.add('drawer--closing');
-      drawer.setAttribute('aria-hidden', 'false');
-      canvas.setAttribute('aria-hidden', 'true');
-      tab.setAttribute('aria-expanded', 'false');
-      document.dispatchEvent(new CustomEvent('drawer:close'));
-      var handleWrapper = document.getElementById('retract-handle-wrapper');
-      if (handleWrapper) handleWrapper.remove();
-      setTimeout(function () {
-        drawer.classList.remove('drawer--closing');
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }, 1100);
-    }
-
-    function addRetractHandle() {
-      if (document.getElementById('retract-handle-wrapper')) return;
-
-      var wrapper = document.createElement('div');
-      wrapper.id  = 'retract-handle-wrapper';
-
-      var handle = document.createElement('button');
-      handle.id        = 'retract-handle';
-      handle.innerHTML = '<span>▲ close drawer</span>';
-      handle.setAttribute('aria-label', 'Pull up to close the mail drawer');
-      handle.setAttribute('aria-expanded', 'true');
-      handle.setAttribute('aria-controls', 'canvas');
-
-      wrapper.appendChild(handle);
-      document.body.appendChild(wrapper);
-
-      bindRetractHandle(handle);
-    }
-
-    function killRetractBob(handle) { handle.style.animation = 'none'; }
-
-    function bindRetractHandle(handle) {
-      var closeDragStart   = null;
-      var closeDragCurrent = 0;
-      var closeDragging    = false;
-
-      handle.addEventListener('click', function (e) {
-        if (closeDragging) return;
-        killRetractBob(handle);
-        closeDrawer();
-      });
-
-      handle.addEventListener('keydown', function (e) {
-        if (e.key === ' ' || e.key === 'Enter') {
-          e.preventDefault();
-          killRetractBob(handle);
-          closeDrawer();
-        }
-      });
-
-      handle.addEventListener('pointerdown', function (e) {
-        closeDragStart   = e.clientY;
-        closeDragCurrent = 0;
-        closeDragging    = false;
-        handle.setPointerCapture(e.pointerId);
-      });
-
-      handle.addEventListener('pointermove', function (e) {
-        if (closeDragStart === null) return;
-        var delta = e.clientY - closeDragStart;
-        if (Math.abs(delta) > 6) closeDragging = true;
-        if (!closeDragging) return;
-        // The drawer rests at translateY(100vh + 80px) while open.
-        // Pulling UP (negative delta) should drag it back toward 0 —
-        // i.e. subtract the pull distance from the open offset, clamped
-        // so it never overshoots past fully closed or back past fully open.
-        var openOffset = window.innerHeight + 80;
-        var pulled     = Math.max(0, -delta);
-        closeDragCurrent = pulled;
-        var clamped    = Math.max(0, openOffset - pulled);
-        drawer.style.transition = 'none';
-        drawer.style.transform  = 'translateY(' + clamped + 'px)';
-      });
-
-      handle.addEventListener('pointerup', function (e) {
-        if (closeDragStart === null) return;
-        var didDrag = closeDragging;
-        closeDragging  = false;
-        closeDragStart = null;
-        drawer.style.transition = '';
-        drawer.style.transform  = '';
-        if (didDrag && closeDragCurrent > 80) { killRetractBob(handle); closeDrawer(); }
-      });
-    }
-
-    function killBob() { tab.style.animation = 'none'; }
-
-    tab.addEventListener('click', function (e) {
-      if (dragging) return;
-      killBob();
-      openDrawer(true);
-    });
-
-    tab.addEventListener('keydown', function (e) {
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        killBob();
-        isOpen ? closeDrawer() : openDrawer(true);
-      }
-    });
-
-    tab.addEventListener('pointerdown', function (e) {
-      if (isOpen) return;
-      dragStart   = e.clientY;
-      dragCurrent = 0;
-      dragging    = false;
-      tab.setPointerCapture(e.pointerId);
-    });
-
-    tab.addEventListener('pointermove', function (e) {
-      if (dragStart === null) return;
-      var delta = e.clientY - dragStart;
-      if (Math.abs(delta) > 6) dragging = true;
-      if (!dragging) return;
-      var clamped = Math.max(0, delta);
-      dragCurrent = clamped;
-      drawer.style.transition = 'none';
-      drawer.style.transform  = 'translateY(' + clamped + 'px)';
-    });
-
-    tab.addEventListener('pointerup', function (e) {
-      if (dragStart === null) return;
-      var didDrag = dragging;
-      dragging    = false;
-      dragStart   = null;
-      drawer.style.transition = '';
-      drawer.style.transform  = '';
-      if (didDrag && dragCurrent > 80) { killBob(); openDrawer(true); }
-    });
-  })();
-  </script>
+  <script type="module" src="js/drawer.js"></script>
 
 </body>
 </html>

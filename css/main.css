@@ -88,7 +88,7 @@
   --space-xl:  40px;
 
   /* ── Canvas ───────────────────────────────────────────────────────────── */
-  --canvas-min-height: 560px;
+  --drawer-interior-min-height: 560px;
 }
 
 
@@ -156,13 +156,13 @@ a {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   4. CANVAS
+   4. DRAWER-INTERIOR
    ═══════════════════════════════════════════════════════════════════════════ */
 
-#canvas {
+#drawer-interior {
   position: relative;
   width: 100%;
-  min-height: var(--canvas-min-height);
+  min-height: var(--drawer-interior-min-height);
   /* 36px each side clears the permanent drawer-wall rails (body::before/after) */
   padding-left: 36px;
   padding-right: 36px;
@@ -185,8 +185,8 @@ a {
 }
 
  /* ── Dragging state — main canvas & drawer pile ── */
-#canvas .mail-piece.is-dragging,
-#drawer-pile .mail-piece.is-dragging {
+#drawer-interior .mail-piece.is-dragging,
+#desk .mail-piece.is-dragging {
   opacity: 0.92;
   box-shadow: var(--shadow-paper-hover);
   cursor: grabbing;
@@ -196,15 +196,15 @@ a {
 /* Decorative desk props keep their shape-following drop-shadow while
    being dragged too — box-shadow above would otherwise win here since
    class-selector specificity beats the base .is-decorative-object rule. */
-#canvas .mail-piece.is-decorative-object.is-dragging,
-#drawer-pile .mail-piece.is-decorative-object.is-dragging {
+#drawer-interior .mail-piece.is-decorative-object.is-dragging,
+#desk .mail-piece.is-decorative-object.is-dragging {
   box-shadow: none;
   filter: drop-shadow(6px 9px 7px rgba(80, 55, 30, 0.55));
 }
 
 /* ── ZOOM & FLIP ──────────────────────────────────────────────────────────────
    Replaces the old #letter-overlay modal. A tapped piece stays exactly
-   where it is in the DOM (#canvas or #drawer-pile) — setTransform() (in
+   where it is in the DOM (#drawer-interior or #desk) — setTransform() (in
    rustle.js) just swaps its rotate()/translateY() for a translate()/scale()
    that grows it toward the viewport center, which is what makes this
    animatable through the existing transform-transition machinery instead
@@ -1244,7 +1244,7 @@ a {
   #zoom-backdrop,
   .zoom-controls  { display: none !important; }
 
-  #canvas {
+  #drawer-interior {
     min-height: auto;
     background: white;
     box-shadow: none;
@@ -2249,10 +2249,10 @@ body::after {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   28. PILE MODE — canvas lives inside drawer, all mail stacked as a pile
+   28. PILE MODE — drawer-interior lives inside the drawer, mail stacked as a pile
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* When #canvas is inside the drawer (pile mode), it fills the drawer face
+/* When #drawer-interior is inside the drawer (pile mode), it fills the drawer face
    and does not scroll. Min-height is set by JS to fit the pile snugly. */
 
 #drawer.drawer--pile #drawer-face {
@@ -2264,7 +2264,7 @@ body::after {
 }
 
 /* Canvas in pile mode: fixed size centred on the drawer face */
-#canvas.canvas--pile {
+#drawer-interior.drawer-interior--pile {
   position: relative;
   /* Previously capped at max-width:800px / height:560px, centered with
      margin:0 auto. That made the canvas (and therefore the drag-clamp
@@ -2288,29 +2288,29 @@ body::after {
 }
 
 /* Mail pieces in pile mode: pointer is grab, cursor shows liftability */
-#canvas.canvas--pile .mail-piece {
+#drawer-interior.drawer-interior--pile .mail-piece {
   cursor: grab;
 }
 
-#canvas.canvas--pile .mail-piece:active {
+#drawer-interior.drawer-interior--pile .mail-piece:active {
   cursor: grabbing;
 }
 
 /* Liftable pieces (top 10) show a subtle ring on hover */
-#canvas.canvas--pile .mail-piece.is-liftable:hover {
+#drawer-interior.drawer-interior--pile .mail-piece.is-liftable:hover {
   outline: 1.5px solid rgba(192, 57, 43, 0.35);
   outline-offset: 3px;
 }
 
 /* When a piece is being lifted to top */
-#canvas.canvas--pile .mail-piece.is-lifting {
+#drawer-interior.drawer-interior--pile .mail-piece.is-lifting {
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
               box-shadow 0.18s ease,
               z-index 0s;
 }
 
 /* Pile depth hint — subtle shadow stack illusion */
-#canvas.canvas--pile::before {
+#drawer-interior.drawer-interior--pile::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -2324,7 +2324,7 @@ body::after {
   z-index: 0;
 }
 
-#canvas.canvas--pile::after {
+#drawer-interior.drawer-interior--pile::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -2487,10 +2487,10 @@ body.page--desktop {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   31. DRAWER PILE — pieces sent from desk into the drawer
+   31. DESK — pieces sent from drawer-interior onto the desk
    ═══════════════════════════════════════════════════════════════════════════ */
 
-#drawer-pile {
+#desk {
   position: relative;
   width: 100%;
   max-width: 700px;
@@ -2500,7 +2500,7 @@ body.page--desktop {
   margin-top: var(--space-xl);
 }
 
-#drawer-pile-empty {
+#desk-empty {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2514,17 +2514,17 @@ body.page--desktop {
   transition: opacity 0.4s ease;
 }
 
-#drawer-pile-empty.is-hidden {
+#desk-empty.is-hidden {
   opacity: 0;
 }
 
 /* Pieces inside the drawer pile */
-#drawer-pile .mail-piece {
+#desk .mail-piece {
   cursor: grab;
   position: absolute;
 }
 
-#drawer-pile .mail-piece:active {
+#desk .mail-piece:active {
   cursor: grabbing;
 }
 
@@ -2540,7 +2540,7 @@ body.page--desktop {
   }
 }
 
-#drawer-pile .mail-piece.is-arriving {
+#desk .mail-piece.is-arriving {
   animation: drawerArrive 0.45s cubic-bezier(0.34, 1.06, 0.64, 1) both;
 }
 

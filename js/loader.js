@@ -10,11 +10,11 @@
  *   3. fetch() all fragments in parallel
  *   4. Substitute {{token}} placeholders with WORLD values
  *   5. Set z-index, position, and rotation from manifest entry
- *   6. Inject into #canvas in manifest order
+ *   6. Inject into #drawer-interior in manifest order
  *   7. Centre the pile within the available canvas area
  *   8. Dispatch 'mailLoaded' so rustle.js can initialize
  *
- * PILE MODE: When #canvas has .canvas--pile, pieces are stacked together
+ * PILE MODE: When #drawer-interior has .drawer-interior--pile, pieces are stacked together
  * and the canvas is sized to the viewport rather than a long scroll surface.
  * Positions from the manifest are relative to the pile center, and we
  * translate the whole group to the canvas centre on load.
@@ -186,9 +186,9 @@ async function fetchFragment(path) {
 }
 
 async function loadMail() {
-  const canvas = document.getElementById('canvas');
+  const canvas = document.getElementById('drawer-interior');
   if (!canvas) {
-    console.error('[loader] #canvas element not found.');
+    console.error('[loader] #drawer-interior element not found.');
     return;
   }
 
@@ -227,7 +227,7 @@ async function loadMail() {
   canvas.appendChild(frag);
 
   // In pile mode, centre the stack after layout
-  if (canvas.classList.contains('canvas--pile')) {
+  if (canvas.classList.contains('drawer-interior--pile')) {
     // rAF so offsetWidth/offsetHeight are available
     requestAnimationFrame(() => {
       requestAnimationFrame(() => centrePile(canvas));
