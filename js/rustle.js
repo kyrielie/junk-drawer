@@ -128,6 +128,25 @@ function bindHover(piece) {
 const TOSS_THRESHOLD = 130; // px of drag, from the zoomed/centered position, that counts as a toss
 
 function bindDrag(piece, container) {
+  // A piece gets bindDrag() called on it twice in its lifetime: once in
+  // init() while it's in #drawer-interior, and again in sendToDrawer()
+  // once it has landed in #desk (see that function's comment). Each call
+  // creates a fresh closure over `container`, so without this teardown the
+  // piece would end up carrying two independent, fully-live sets of
+  // pointer handlers — the stale set still closed over the old container,
+  // firing a duplicate (and un-throttled, since pointerdown uses
+  // { force: true }) rustle sound on every pickup, and redundantly
+  // recomputing lift/z-index state against pieces that aren't even in the
+  // piece's current container anymore. Tearing down any previous set
+  // before adding the new one keeps exactly one set bound at a time.
+  if (piece._dragHandlers) {
+    const prev = piece._dragHandlers;
+    piece.removeEventListener('pointerdown',   prev.pointerdown);
+    piece.removeEventListener('pointermove',   prev.pointermove);
+    piece.removeEventListener('pointerup',     prev.pointerup);
+    piece.removeEventListener('pointercancel', prev.pointercancel);
+  }
+
   let startX   = null;
   let startY   = null;
   let origLeft = 0;
@@ -137,7 +156,9 @@ function bindDrag(piece, container) {
   let hasMoved = false;
   let rustleAt = 0;
 
-  piece.addEventListener('pointerdown', (e) => {
+  const handlers = {};
+
+  handlers.pointerdown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     playRustle({ force: true });
@@ -169,9 +190,9 @@ function bindDrag(piece, container) {
     hasMoved = false;
 
     piece.setPointerCapture(e.pointerId);
-  });
+  };
 
-  piece.addEventListener('pointermove', (e) => {
+  handlers.pointermove = (e) => {
     if (startX === null) return;
 
     const dx = e.clientX - startX;
@@ -203,9 +224,9 @@ function bindDrag(piece, container) {
 
     piece.style.left = `${Math.max(0, Math.min(maxLeft, origLeft + dx))}px`;
     piece.style.top  = `${Math.max(0, Math.min(maxTop,  origTop  + dy))}px`;
-  });
+  };
 
-  piece.addEventListener('pointerup', () => {
+  handlers.pointerup = () => {
     if (startX === null) return;
 
     const didMove = hasMoved;
@@ -235,14 +256,21 @@ function bindDrag(piece, container) {
     if (didMove) {
       piece._suppressClick = true;
     }
-  });
+  };
 
-  piece.addEventListener('pointercancel', () => {
+  handlers.pointercancel = () => {
     startX   = null;
     hasMoved = false;
     piece.classList.remove('is-dragging');
     piece.style.cursor = '';
-  });
+  };
+
+  piece.addEventListener('pointerdown',   handlers.pointerdown);
+  piece.addEventListener('pointermove',   handlers.pointermove);
+  piece.addEventListener('pointerup',     handlers.pointerup);
+  piece.addEventListener('pointercancel', handlers.pointercancel);
+
+  piece._dragHandlers = handlers;
 }
 
 // ── ENVELOPE FLAP ─────────────────────────────────────────────────────────────
@@ -409,6 +437,12 @@ function sendToDrawer(pieceEl) {
     pieceEl.classList.add('is-arriving');
     drawerPile.appendChild(pieceEl);
 
+    // Re-bind against the new container. bindHover() is naturally
+    // idempotent (it (re)registers the same shared onPieceEnter/
+    // onPieceLeave function references, and the DOM spec dedupes
+    // identical listeners), but bindDrag() creates a fresh closure over
+    // `container` on every call, so it tears down its own previous
+    // listener set first — see the comment at the top of bindDrag().
     bindHover(pieceEl);
     bindDrag(pieceEl, drawerPile);
 

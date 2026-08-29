@@ -8,7 +8,7 @@
   <meta property="og:title"        content="Postcard" />
   <meta property="og:description"  content="Letters, postcards, and the things people leave behind." />
   <meta property="og:type"         content="website" />
-  <meta property="og:image"        content="/assets/og-preview.jpg" />
+  <meta property="og:image"        content="assets/og-preview.jpg" />
   <meta name="twitter:card"        content="summary_large_image" />
   <title>Postcard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,7 +27,7 @@
        Mail pile lives here. Drawer slides down over it on close.
        ══════════════════════════════════════════════════════════════════════ -->
   <div id="drawer-interior" class="drawer-interior--pile" role="main"
-       aria-label="Pile of mail on the desk">
+       aria-label="Pile of mail on the desk" aria-hidden="true">
     <!-- loader.js injects .mail-piece elements here -->
   </div>
 
@@ -40,7 +40,7 @@
        Pull tab at top; pulling slides drawer DOWN revealing desk below.
        "Send to drawer" moves pieces from #drawer-interior INTO #desk.
        ══════════════════════════════════════════════════════════════════════ -->
-  <div id="drawer" aria-hidden="true" role="complementary" aria-label="Mail drawer">
+  <div id="drawer" aria-hidden="false" role="complementary" aria-label="Mail drawer">
 
     <div id="drawer-face">
 
