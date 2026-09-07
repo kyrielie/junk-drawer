@@ -20,7 +20,7 @@ focused, not so they can be read in isolation of each other.
   interaction.
 - `world.config.js` is the single content/config source of truth. Don't
   hardcode narrative content into fragments if a token already exists.
-- 50 fragments exist in `/mail/` today across postcards, envelopes, letters,
+- 47 fragments exist in `/mail/` today across postcards, envelopes, letters,
   junk mailers, greeting cards, circulars, clippings, notes, photos, a menu,
   and desk objects — see `architecture.md` §File map for the current
   catalog.
@@ -41,11 +41,11 @@ docs/
                                architecture, image spec, visual spec
                                (palette/typography/shadow/rotation), JS
                                section-header format
-  aesthetic-direction.md    — the indestructibletype.com-derived reference
-                               style (Patterns 1 & 2, NOT Postcard's own
-                               look) plus Pattern 3 (ad-postcard pieces,
-                               which ARE part of Postcard's own system),
-                               reference discipline, text-fit discipline
+  aesthetic-direction.md    — Postcard's own visual identity: the physical-
+                               mail-in-a-drawer mental model, material/type
+                               language, the ad-postcard commercial-print
+                               exception, reference discipline, text-fit
+                               discipline
   working-guidelines.md     — plan-first/diff-delivery process, junk-mail
                                category research, CSS-art-not-images,
                                deployment target, desktop-only scope,
@@ -62,8 +62,7 @@ docs/
 | Learning how the site is structured/wired | `architecture.md` |
 | Adding a new mail fragment or chapter | `adding-content.md`, then `code-standards.md` |
 | Writing any CSS/SVG/JS | `code-standards.md` |
-| Designing a new ad-postcard/flyer-style piece | `aesthetic-direction.md` §Pattern 3, then `working-guidelines.md` §Reference discipline |
-| Anything indestructibletype.com-style (unrelated future work) | `aesthetic-direction.md` §Patterns 1–2 |
+| Designing a new ad-postcard/flyer-style piece | `aesthetic-direction.md` §The one deliberate exception, then §Reference discipline |
 | Not sure if something's in scope, or need a process reminder | `working-guidelines.md` |
 | Wondering if a known bug/gap affects your change | `project-status.md` |
 

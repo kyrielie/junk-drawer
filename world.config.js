@@ -469,7 +469,7 @@ export const WORLD = {
       title3:        "Beloved — Toni Morrison",
     },
 
-    // ── desk objects (obj-pen, obj-letter-opener, obj-wax-seal, etc.) ──────
+    // ── desk objects (obj-pen, obj-letter-opener, obj-pencil, etc.) ────────
     objects: {
       penLabel:           "Ballpoint pen on the desk",
       penBodyColor:       "#1A3A6B",
@@ -485,12 +485,6 @@ export const WORLD = {
       letterOpenerBolsterColor: "#C0A020",
       letterOpenerBladeColor:   "#C8C8C8",
 
-      waxSealLabel:      "Red wax seal",
-      waxSealColor:      "#8B1A1A",
-      waxSealHighlight:  "#C0392B",
-      waxSealTextColor:  "rgba(255,240,220,0.9)",
-      waxSealInitials:   "CV",
-
       stampStripLabel:      "Strip of four unused stamps",
       stampStripBg:         "#D4E8F0",
       stampStripMotifColor: "#2E6B2E",
@@ -503,11 +497,6 @@ export const WORLD = {
       stampEagleAccent:    "#D4A017",
       stampEagleDenom:     "32¢",
 
-      postmarkDecoColor: "#6C3483",
-      postmarkDecoCity:  "ASHFORD",
-      postmarkDecoState: "OREGON",
-      postmarkDecoDate:  "SEP 1997",
-
       pencilLabel:       "Yellow pencil",
       pencilBodyColor:   "#E8C820",
       pencilBodyDark:    "#C4A010",
@@ -516,8 +505,6 @@ export const WORLD = {
       pencilWoodColor:   "#D4A060",
       pencilLabelColor:  "#1A3A6B",
       pencilBrand:       "TICONDEROGA",
-
-      airmailLabelLabel: "Par Avion airmail sticker",
     },
 
   }, // end config

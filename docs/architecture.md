@@ -149,7 +149,9 @@ postcard/
 │   │                             envelope/postcard/mailer open, zoom & flip, "send to
 │   │                             drawer", barcode generation.
 │   │                             Listens for 'mailLoaded' then runs init().
-│   │                             Exports: setTransform(), generateBarcode()
+│   │                             Exports: generateBarcode() (setTransform()
+│   │                             is internal-only — nothing outside this
+│   │                             file imports it)
 │   │
 │   ├── drawer.js                The drawer pull/retract mechanic (open, close, drag).
 │   │                             Runs independently of loader.js/rustle.js — only
@@ -162,7 +164,7 @@ postcard/
 ├── mail/
 │   ├── manifest.js              Array of piece descriptors for Chapter One.
 │   │                             Each entry: { id, src, senderId, postmarkIndex,
-│   │                               top, left, zIndex, rotation, speed, flip?,
+│   │                               top, left, zIndex, rotation, flip?,
 │   │                               decorative?, ariaLabel }
 │   │
 │   └── <category>/*.html        Individual mail fragment files, grouped by type:
@@ -200,7 +202,7 @@ postcard/
     └── drawer-close.{mp3,webm}
 ```
 
-**Why subfolders under `mail/`:** with ~50 fragment files, a flat `mail/`
+**Why subfolders under `mail/`:** with ~47 fragment files, a flat `mail/`
 directory was hard to scan. Files are grouped by mail-piece type. The
 grouping is filesystem organisation only — it has no effect on behaviour.
 `loader.js` doesn't care where a fragment lives; it just `fetch()`s whatever
@@ -287,7 +289,7 @@ open/close; short drags spring back.
 
 | Function | Exported | Purpose |
 |---|---|---|
-| `setTransform(el)` | ✓ | Applies rotation + hover lift (or zoom transform) to a piece. Single source of truth for `.mail-piece` CSS transforms. |
+| `setTransform(el)` | ✗ | Applies rotation + hover lift (or zoom transform) to a piece. Single source of truth for `.mail-piece` CSS transforms. Internal-only — re-add `export` if a future module needs it. |
 | `generateBarcode(el)` | ✓ | Renders a POSTNET SVG barcode into a `.barcode[data-zip]` element. |
 | `sendToDrawer(pieceEl)` | ✗ | Animates a piece out of its current container and drops it into `#desk`. Despite the name, it moves pieces *into the drawer face's desk area*, not into `#drawer-interior` — named for the "send to drawer" UI copy, not the `#drawer-interior` element. |
 | `liftPiece(piece, container)` | ✗ | Promotes a piece to the top z-index within its container, refreshes the liftable set. |
@@ -371,14 +373,14 @@ searching. Rough map:
 
 This is a deliberate choice, not an oversight:
 
-- The whole site is ~50 small HTML fragments plus a handful of JS modules
+- The whole site is ~47 small HTML fragments plus a handful of JS modules
   and one large CSS file — well within what's comfortable to hand-author.
 - Native ES modules (`<script type="module">`) already give real
   `import`/`export`, so there's no bundler-shaped hole to fill.
 - `.github/workflows/static.yml` deploys the repository root as-is to
   GitHub Pages — zero build step means zero build-step failure modes.
 - A static site generator (Eleventy, Astro, etc.) would mainly buy templated
-  HTML for the ~50 mail fragments and the two chapter shells. That's real
+  HTML for the ~47 mail fragments and the two chapter shells. That's real
   value if the piece count grows much further, but isn't worth the added
   tooling/dependency surface at the current size.
 

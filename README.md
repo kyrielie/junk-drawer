@@ -11,9 +11,9 @@ install. Just a static site.
 
 ## What's in the drawer
 
-- **~50 hand-built mail fragments** — postcards, letters, junk mailers,
-  newspaper clippings, greeting cards, and small desk objects (a pen, a wax
-  seal, a strip of stamps), each its own small HTML file.
+- **~47 hand-built mail fragments** — postcards, letters, junk mailers,
+  newspaper clippings, greeting cards, and small desk objects (a pen, a
+  letter opener, a strip of stamps), each its own small HTML file.
 - **A shared narrative config** (`world.config.js`) — one recipient, a
   handful of senders, and a timeline of postmarks that every fragment draws
   from, so the story stays consistent across pieces.
@@ -53,7 +53,7 @@ pages/chapter-two/       A second chapter (scaffolded, currently empty)
 world.config.js          Shared narrative data (senders, postmarks, recipient…)
 css/main.css             All styles
 js/                       loader.js, rustle.js, drawer.js, sound.js
-mail/                     ~50 mail-piece fragments, grouped by type
+mail/                     ~47 mail-piece fragments, grouped by type
 assets/                   Images and (currently unused) standalone stamp SVGs
 sounds/                   Rustle and drawer sound effects
 ```

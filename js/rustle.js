@@ -19,6 +19,10 @@
  *
  * NOTE: parallax.js has been removed. setTransform() no longer reads
  * data-parallaxOffset; it composes only rotation + hover lift.
+ *
+ * setTransform() is internal-only (no other module imports it) — if a
+ * future module needs it, re-add `export` rather than duplicating the
+ * transform-compose logic elsewhere.
  */
 
 import { playRustle } from './sound.js';
@@ -27,7 +31,7 @@ import { playRustle } from './sound.js';
 // Single source of truth for all CSS transforms on mail pieces.
 // Call whenever hover state changes.
 
-export function setTransform(el) {
+function setTransform(el) {
   if (el.dataset.zoomed === 'true') {
     const tx = parseFloat(el.dataset.zoomTx)    || 0;
     const ty = parseFloat(el.dataset.zoomTy)    || 0;
@@ -77,6 +81,29 @@ const SHADOW_HOVER =
 const SHADOW_REST =
   '3px 5px 8px rgba(80,55,30,0.35), 1px 2px 3px rgba(80,55,30,0.20), inset 0 0 0 1px rgba(255,255,255,0.40)';
 
+// A handful of pieces need a heavier/lighter shadow than every other piece
+// (matching their paper weight/color — see css/main.css § PIECE-SPECIFIC ID
+// OVERRIDES for the same values previously declared with !important, which
+// is what made their hover state a no-op: JS below sets box-shadow as a
+// plain inline style, which loses to an !important external rule but wins
+// over a plain one, so !important silently blocked both the rest AND hover
+// inline writes once a piece had been hovered once. Looking the piece's own
+// pair up here means both states are correct without needing !important.
+const PIECE_SHADOW = {
+  'circular-grocery-01': {
+    rest:  '2px 3px 6px rgba(80,55,30,0.22), 1px 1px 2px rgba(80,55,30,0.12)',
+    hover: '4px 6px 12px rgba(80,55,30,0.32), 2px 2px 4px rgba(80,55,30,0.18)',
+  },
+  'card-wedding-01': {
+    rest:  '3px 5px 10px rgba(80,55,30,0.30), 1px 2px 4px rgba(80,55,30,0.18), inset 0 0 0 1px rgba(255,245,220,0.50)',
+    hover: '6px 9px 18px rgba(80,55,30,0.42), 2px 4px 8px rgba(80,55,30,0.26), inset 0 0 0 1px rgba(255,245,220,0.60)',
+  },
+  'mailer-campaign-01': {
+    rest:  '4px 6px 14px rgba(80,55,30,0.42), 2px 3px 6px rgba(80,55,30,0.22), inset 0 0 0 1px rgba(255,255,255,0.25)',
+    hover: '7px 10px 22px rgba(80,55,30,0.54), 3px 5px 10px rgba(80,55,30,0.30), inset 0 0 0 1px rgba(255,255,255,0.35)',
+  },
+};
+
 // Desk props (.is-decorative-object) use a shape-following drop-shadow
 // instead of box-shadow (see css/main.css's note by the same class) — a
 // box-shadow's inset white "paper edge" highlight is exactly what produced
@@ -90,7 +117,7 @@ function onPieceEnter(e) {
   if (piece.classList.contains('is-decorative-object')) {
     piece.style.filter = FILTER_HOVER;
   } else {
-    piece.style.boxShadow = SHADOW_HOVER;
+    piece.style.boxShadow = PIECE_SHADOW[piece.id]?.hover ?? SHADOW_HOVER;
   }
   setTransform(piece);
 }
@@ -104,7 +131,7 @@ function onPieceLeave(e) {
     // duplicating that value here.
     piece.style.filter = '';
   } else {
-    piece.style.boxShadow = SHADOW_REST;
+    piece.style.boxShadow = PIECE_SHADOW[piece.id]?.rest ?? SHADOW_REST;
   }
   setTransform(piece);
 }

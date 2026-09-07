@@ -38,13 +38,14 @@ real-world conventions (layout, disclaimers, urgency language), say what's
 uncertain rather than guessing at specifics like real company names or
 legal copy.
 
-## Reference discipline (required before drawing any Pattern 3 object icon)
+## Reference discipline (required before drawing any ad-postcard object icon)
 
 Product icons/illustrations on ad-postcard and grid-catalog pieces (see
-`docs/aesthetic-direction.md` §Pattern 3) must be based on an actual
-looked-up reference image, not drawn from general memory of "what a thing
-looks like." Memory defaults to the most generic or first-guess shape and
-it's wrong often enough that it isn't a shortcut worth taking. Before
+`docs/aesthetic-direction.md` §The one deliberate exception) must be based
+on an actual looked-up reference image, not drawn from general memory of
+"what a thing looks like." Memory defaults to the most generic or
+first-guess shape and it's wrong often enough that it isn't a shortcut
+worth taking. Before
 drawing a new product icon:
 
 1. Image-search the real product/package.

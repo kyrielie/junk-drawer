@@ -32,7 +32,7 @@ If you write any of these, stop and rewrite:
   runtime
 - Every mail piece's **content root** (not a redundant extra wrapper — see
   `docs/tech-debt.md`) ends up, after injection, with: `class="mail-piece"`,
-  `data-speed`, `data-rot`, `data-id`/`id` — but these are supplied by
+  `data-rot`, `data-id`/`id` — but these are supplied by
   `loader.js`, not hand-authored in the fragment itself
 
 ## Transform architecture — one function rules all movement
@@ -41,12 +41,14 @@ All movement systems write through this single function. Never set
 `el.style.transform` anywhere else. Current live version, in `js/rustle.js`:
 
 ```js
-export function setTransform(el) {
+function setTransform(el) {
   const rot    = parseFloat(el.dataset.rot || '0');
   const liftPx = el.dataset.hover === 'true' ? -4 : 0;
   el.style.transform = `rotate(${rot}deg) translateY(${liftPx}px)`;
 }
 ```
+
+(Internal-only — not exported. Everything that needs it lives in `rustle.js`.)
 
 Zoom/flip interactions (see `docs/architecture.md`) also compose through
 this same function rather than setting a competing transform directly.
@@ -78,8 +80,8 @@ filenames that don't exist yet).
               inset 0 0 0 1px rgba(255,255,255,0.40);
   ```
   Hover/lift state uses `--shadow-paper-hover` (deeper, same warm-brown
-  family) — see `docs/aesthetic-direction.md` §Pattern 3 for how this
-  applies to ad-postcard pieces specifically.
+  family) — see `docs/aesthetic-direction.md` §The one deliberate
+  exception for how this applies to ad-postcard pieces specifically.
 - Tape: semi-transparent yellow div, never an image, always rotated ±5–25°.
 - Stamps: inline SVG with scalloped perforation border, denomination, simple
   path illustration — 5 designs in active use: flora / mountain(landscape) /
@@ -109,10 +111,9 @@ filenames that don't exist yet).
 | `--font-logo` | Special Elite | Headers/logo |
 | `--font-print` | IM Fell English | Printed mail copy |
 
-Ad-postcard pieces (Pattern 3, see `docs/aesthetic-direction.md`) use a
-separate `--font-ad-display`/`--font-ad-body` pair instead, chosen fresh
-per piece — see that doc before reusing a font pairing across two ad
-pieces.
+Ad-postcard pieces (see `docs/aesthetic-direction.md`) use a separate
+`--font-ad-display`/`--font-ad-body` pair instead, chosen fresh per piece
+— see that doc before reusing a font pairing across two ad pieces.
 
 ## Output format
 

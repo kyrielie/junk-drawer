@@ -116,7 +116,6 @@ function buildPieceElement(innerHtml, entry) {
 
   const rot      = entry.rotation ?? 0;
   wrap.dataset.rot   = String(rot);
-  wrap.dataset.speed = String(entry.speed ?? 0);
 
   wrap.style.transform = `rotate(${rot}deg)`;
 

@@ -148,9 +148,9 @@
             <div class="return-envelope__brmline return-envelope__brmline--np">EUGENE OR</div>
             <div class="return-envelope__brmline return-envelope__brmline--np">PERMIT NO. 340</div>
             <div class="mail-address mail-address--typed return-envelope__address">
-              <span class="mail-address__name">{{sender.name}}</span>
-              <span class="mail-address__line">{{sender.address}}</span>
-              <span class="mail-address__line">{{sender.city}}, {{sender.state}} {{sender.zip}}-4417</span>
+              <span class="address-name">{{sender.name}}</span>
+              <span class="address-street">{{sender.address}}</span>
+              <span class="address-cityline">{{sender.city}}, {{sender.state}} {{sender.zip}}-4417</span>
             </div>
           </div>
         </div>
@@ -168,9 +168,9 @@
 
       <!-- Return address + logo mark -->
       <div class="mail-address mail-address--typed envelope__return">
-        <span class="mail-address__name">{{sender.name}}</span>
-        <span class="mail-address__line">{{sender.address}}</span>
-        <span class="mail-address__line">{{sender.city}}, {{sender.state}} {{sender.zip}}</span>
+        <span class="address-name">{{sender.name}}</span>
+        <span class="address-street">{{sender.address}}</span>
+        <span class="address-cityline">{{sender.city}}, {{sender.state}} {{sender.zip}}</span>
       </div>
 
       <!-- Emotional exterior copy with otter icon -->

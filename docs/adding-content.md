@@ -63,13 +63,13 @@ token forms:
 When producing a new mail fragment, always open with this header comment:
 
 ```
-<!-- [TYPE] | id:[data-id] | sender:[sender-id] | z:[z-index] | speed:[speed] -->
+<!-- [TYPE] | id:[data-id] | sender:[sender-id] | z:[z-index] -->
 ```
 
 Every fragment's root element should be the content wrapper appropriate to
 its type (`.postcard`, `.envelope`, `.mailer-*`, etc.) — never
 `class="mail-piece"`, never its own `id` matching the manifest id, never its
-own `data-rot`/`data-speed`. `loader.js` supplies all of that at injection
+own `data-rot`. `loader.js` supplies all of that at injection
 time. See `docs/tech-debt.md` for the list of existing fragments that still
 violate this and need fixing.
 

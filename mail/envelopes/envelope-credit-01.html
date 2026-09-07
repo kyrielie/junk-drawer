@@ -97,9 +97,9 @@
               <div class="return-envelope__brmline">POSTAGE WILL BE PAID BY ADDRESSEE</div>
             </div>
             <div class="mail-address mail-address--typed return-envelope__address">
-              <span class="mail-address__name">FirstCard Financial</span>
-              <span class="mail-address__line">PO Box 5500</span>
-              <span class="mail-address__line">Wilmington, DE 19801-9987</span>
+              <span class="address-name">FirstCard Financial</span>
+              <span class="address-street">PO Box 5500</span>
+              <span class="address-cityline">Wilmington, DE 19801-9987</span>
             </div>
             <div class="return-envelope__brmfoot">NO POSTAGE NECESSARY IF MAILED IN THE UNITED STATES</div>
           </div>
@@ -125,9 +125,9 @@
 
       <!-- Return address -->
       <div class="mail-address mail-address--typed envelope__return">
-        <span class="mail-address__name">FirstCard Financial</span>
-        <span class="mail-address__line">PO Box 5500</span>
-        <span class="mail-address__line">Wilmington, DE 19801</span>
+        <span class="address-name">FirstCard Financial</span>
+        <span class="address-street">PO Box 5500</span>
+        <span class="address-cityline">Wilmington, DE 19801</span>
       </div>
 
       <!-- Permit block (no stamp on bulk credit mailers) -->
@@ -141,9 +141,9 @@
 
       <!-- Recipient address — window or direct print -->
       <div class="mail-address mail-address--typed envelope__recipient">
-        <span class="mail-address__name">{{recipient.name}}</span>
-        <span class="mail-address__line">{{recipient.address}}</span>
-        <span class="mail-address__line">{{recipient.city}}, {{recipient.state}}  {{recipient.zip}}</span>
+        <span class="address-name">{{recipient.name}}</span>
+        <span class="address-street">{{recipient.address}}</span>
+        <span class="address-cityline">{{recipient.city}}, {{recipient.state}}  {{recipient.zip}}</span>
       </div>
 
       <!-- Postmark -->

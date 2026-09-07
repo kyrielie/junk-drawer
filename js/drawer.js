@@ -29,9 +29,50 @@ function initDrawer() {
 
   let isOpen = false;
 
-  let dragStart   = null;
-  let dragCurrent = 0;
-  let dragging    = false;
+  function killBob(el) { el.style.animation = 'none'; }
+
+  // Shared threshold-drag state machine: track pointer travel from
+  // pointerdown, commit once the drag crosses `threshold` px on release,
+  // spring back (transition/transform reset) otherwise. Powers both the
+  // pull tab (open) and the retract handle (close) below — they only
+  // differ in which direction counts as "pulling" and how far the drawer
+  // should visually track the pointer, which is why those two bits are
+  // passed in rather than hardcoded here.
+  function bindPullDrag(handle, { canStart, getDragAmount, getOffset, threshold = 80, onCommit }) {
+    let start    = null;
+    let amount   = 0;
+    let dragging = false;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (canStart && !canStart()) return;
+      start    = e.clientY;
+      amount   = 0;
+      dragging = false;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (start === null) return;
+      const delta = e.clientY - start;
+      if (Math.abs(delta) > 6) dragging = true;
+      if (!dragging) return;
+      amount = getDragAmount(delta);
+      drawer.style.transition = 'none';
+      drawer.style.transform  = `translateY(${getOffset(delta)}px)`;
+    });
+
+    handle.addEventListener('pointerup', () => {
+      if (start === null) return;
+      const didDrag = dragging;
+      dragging = false;
+      start    = null;
+      drawer.style.transition = '';
+      drawer.style.transform  = '';
+      if (didDrag && amount > threshold) onCommit();
+    });
+
+    return { isDragging: () => dragging };
+  }
 
   function openDrawer(animate) {
     if (isOpen) return;
@@ -80,105 +121,51 @@ function initDrawer() {
     bindRetractHandle(handle);
   }
 
-  function killRetractBob(handle) { handle.style.animation = 'none'; }
-
   function bindRetractHandle(handle) {
-    let closeDragStart   = null;
-    let closeDragCurrent = 0;
-    let closeDragging    = false;
+    // The drawer rests at translateY(100vh + 80px) while open. Pulling UP
+    // (negative delta) should drag it back toward 0 — i.e. subtract the
+    // pull distance from the open offset, clamped so it never overshoots
+    // past fully closed or back past fully open.
+    const handleDrag = bindPullDrag(handle, {
+      getDragAmount: (delta) => Math.max(0, -delta),
+      getOffset:     (delta) => Math.max(0, (window.innerHeight + 80) - Math.max(0, -delta)),
+      onCommit:      () => { killBob(handle); closeDrawer(); },
+    });
 
     handle.addEventListener('click', function () {
-      if (closeDragging) return;
-      killRetractBob(handle);
+      if (handleDrag.isDragging()) return;
+      killBob(handle);
       closeDrawer();
     });
 
     handle.addEventListener('keydown', function (e) {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        killRetractBob(handle);
+        killBob(handle);
         closeDrawer();
       }
     });
-
-    handle.addEventListener('pointerdown', function (e) {
-      closeDragStart   = e.clientY;
-      closeDragCurrent = 0;
-      closeDragging    = false;
-      handle.setPointerCapture(e.pointerId);
-    });
-
-    handle.addEventListener('pointermove', function (e) {
-      if (closeDragStart === null) return;
-      const delta = e.clientY - closeDragStart;
-      if (Math.abs(delta) > 6) closeDragging = true;
-      if (!closeDragging) return;
-      // The drawer rests at translateY(100vh + 80px) while open.
-      // Pulling UP (negative delta) should drag it back toward 0 —
-      // i.e. subtract the pull distance from the open offset, clamped
-      // so it never overshoots past fully closed or back past fully open.
-      const openOffset = window.innerHeight + 80;
-      const pulled      = Math.max(0, -delta);
-      closeDragCurrent  = pulled;
-      const clamped     = Math.max(0, openOffset - pulled);
-      drawer.style.transition = 'none';
-      drawer.style.transform  = 'translateY(' + clamped + 'px)';
-    });
-
-    handle.addEventListener('pointerup', function () {
-      if (closeDragStart === null) return;
-      const didDrag  = closeDragging;
-      closeDragging  = false;
-      closeDragStart = null;
-      drawer.style.transition = '';
-      drawer.style.transform  = '';
-      if (didDrag && closeDragCurrent > 80) { killRetractBob(handle); closeDrawer(); }
-    });
   }
 
-  function killBob() { tab.style.animation = 'none'; }
+  const tabDrag = bindPullDrag(tab, {
+    canStart:      () => !isOpen,
+    getDragAmount: (delta) => Math.max(0, delta),
+    getOffset:     (delta) => Math.max(0, delta),
+    onCommit:      () => { killBob(tab); openDrawer(true); },
+  });
 
   tab.addEventListener('click', function () {
-    if (dragging) return;
-    killBob();
+    if (tabDrag.isDragging()) return;
+    killBob(tab);
     openDrawer(true);
   });
 
   tab.addEventListener('keydown', function (e) {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      killBob();
+      killBob(tab);
       isOpen ? closeDrawer() : openDrawer(true);
     }
-  });
-
-  tab.addEventListener('pointerdown', function (e) {
-    if (isOpen) return;
-    dragStart   = e.clientY;
-    dragCurrent = 0;
-    dragging    = false;
-    tab.setPointerCapture(e.pointerId);
-  });
-
-  tab.addEventListener('pointermove', function (e) {
-    if (dragStart === null) return;
-    const delta = e.clientY - dragStart;
-    if (Math.abs(delta) > 6) dragging = true;
-    if (!dragging) return;
-    const clamped = Math.max(0, delta);
-    dragCurrent = clamped;
-    drawer.style.transition = 'none';
-    drawer.style.transform  = 'translateY(' + clamped + 'px)';
-  });
-
-  tab.addEventListener('pointerup', function () {
-    if (dragStart === null) return;
-    const didDrag = dragging;
-    dragging  = false;
-    dragStart = null;
-    drawer.style.transition = '';
-    drawer.style.transform  = '';
-    if (didDrag && dragCurrent > 80) { killBob(); openDrawer(true); }
   });
 }
 
