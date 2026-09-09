@@ -1,44 +1,92 @@
 <!-- MENU | id:menu-restaurant-01 | sender:null | z:9 | speed:0.18 -->
-  <div style="background:var(--color-stamp-red); padding:8px 12px; text-align:center;">
-    <div style="font-family:var(--font-logo); font-size:1rem; color:var(--color-paper-white); letter-spacing:0.08em;">
-      {{config.menu.restaurantName}}
+<!--
+  Letter-fold trifold (see css §46 TRIFOLD FOLD SYSTEM / js/rustle.js
+  Trifold class). Six faces map onto the physical fold as follows:
+    left--back   = restaurant cover, all you see fully closed (step2, default)
+    left--front  \_ both revealed together at step1, cracking it open
+    right--back  /
+    *--front (all three) = the full unfolded menu spread (flat)
+    center--back = never surfaces in this fold order; kept for completeness
+-->
+<div class="trifold trifold--menu" data-trifold data-state="step2" aria-label="{{config.menu.restaurantName}} takeout menu">
+
+  <div class="trifold__panel trifold__panel--left">
+
+    <!-- Revealed at step1 (cracking it open) and flat -->
+    <div class="trifold__face trifold__face--front">
+      <div class="menu-gatefold__section-title">{{config.menu.section1Title}}</div>
+      <div class="menu-gatefold__list">
+        <div class="menu-gatefold__row"><span>{{config.menu.item1name}}</span><span>{{config.menu.item1price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item2name}}</span><span>{{config.menu.item2price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item3name}}</span><span>{{config.menu.item3price}}</span></div>
+      </div>
+
+      <div class="menu-gatefold__section-title">{{config.menu.section2Title}}</div>
+      <div class="menu-gatefold__list">
+        <div class="menu-gatefold__row"><span>{{config.menu.item4name}}</span><span>{{config.menu.item4price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item5name}}</span><span>{{config.menu.item5price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item6name}}</span><span>{{config.menu.item6price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item7name}}</span><span>{{config.menu.item7price}}</span></div>
+      </div>
     </div>
-    <div style="font-family:var(--font-print); font-style:italic; font-size:0.65rem; color:rgba(255,255,255,0.8); margin-top:2px;">
-      {{config.menu.tagline}}
+
+    <!-- Fully closed (step2, default) — the cover -->
+    <div class="trifold__face trifold__face--back trifold__face--cover">
+      <div class="menu-gatefold__cover-name">{{config.menu.restaurantName}}</div>
+      <div class="menu-gatefold__cover-tagline">{{config.menu.tagline}}</div>
+      <svg class="menu-gatefold__cover-flourish" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="30" cy="30" r="22" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+        <path d="M18,30 Q30,14 42,30 Q30,46 18,30Z" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+        <circle cx="30" cy="30" r="4" fill="rgba(255,255,255,0.6)"/>
+      </svg>
+      <div class="menu-gatefold__cover-tap">Tap to unfold ▸</div>
     </div>
   </div>
 
-  <div style="padding:8px 12px;">
+  <div class="trifold__panel trifold__panel--center">
 
-    <div style="font-family:var(--font-logo); font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--color-stamp-red); border-bottom:1px solid rgba(192,57,43,0.25); padding-bottom:3px; margin-bottom:6px;">
-      {{config.menu.section1Title}}
-    </div>
-    <div style="font-size:0.68rem; line-height:1.8;">
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item1name}}</span><span>{{config.menu.item1price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item2name}}</span><span>{{config.menu.item2price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item3name}}</span><span>{{config.menu.item3price}}</span></div>
-    </div>
-
-    <div style="font-family:var(--font-logo); font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--color-stamp-red); border-bottom:1px solid rgba(192,57,43,0.25); padding-bottom:3px; margin:8px 0 6px;">
-      {{config.menu.section2Title}}
-    </div>
-    <div style="font-size:0.68rem; line-height:1.8;">
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item4name}}</span><span>{{config.menu.item4price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item5name}}</span><span>{{config.menu.item5price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item6name}}</span><span>{{config.menu.item6price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item7name}}</span><span>{{config.menu.item7price}}</span></div>
+    <!-- Only visible fully flat -->
+    <div class="trifold__face trifold__face--front">
+      <div class="menu-gatefold__section-title">{{config.menu.section4Title}}</div>
+      <div class="menu-gatefold__list">
+        <div class="menu-gatefold__row"><span>{{config.menu.item10name}}</span><span>{{config.menu.item10price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item11name}}</span><span>{{config.menu.item11price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item12name}}</span><span>{{config.menu.item12price}}</span></div>
+      </div>
+      <div class="menu-gatefold__section-title">{{config.menu.section5Title}}</div>
+      <div class="menu-gatefold__list">
+        <div class="menu-gatefold__row"><span>{{config.menu.item13name}}</span><span>{{config.menu.item13price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item14name}}</span><span>{{config.menu.item14price}}</span></div>
+      </div>
     </div>
 
-    <div style="font-family:var(--font-logo); font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--color-stamp-red); border-bottom:1px solid rgba(192,57,43,0.25); padding-bottom:3px; margin:8px 0 6px;">
-      {{config.menu.section3Title}}
+    <!-- Never surfaces in this fold order -->
+    <div class="trifold__face trifold__face--back">
+      <div class="menu-gatefold__delivery" style="margin-top:auto; text-align:center;">{{config.menu.restaurantName}} · {{config.menu.tagline}}</div>
     </div>
-    <div style="font-size:0.68rem; line-height:1.8;">
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item8name}}</span><span>{{config.menu.item8price}}</span></div>
-      <div style="display:flex; justify-content:space-between;"><span>{{config.menu.item9name}}</span><span>{{config.menu.item9price}}</span></div>
-    </div>
-
   </div>
 
-  <div style="padding:5px 12px; border-top:1px dashed rgba(192,57,43,0.3); font-family:var(--font-handwritten); font-size:0.7rem; color:var(--color-stamp-red); text-align:center;">
-    {{config.menu.phone}} &middot; {{config.menu.deliveryNote}}
+  <div class="trifold__panel trifold__panel--right">
+
+    <!-- Only visible fully flat -->
+    <div class="trifold__face trifold__face--front">
+      <div class="menu-gatefold__section-title">{{config.menu.section3Title}}</div>
+      <div class="menu-gatefold__list">
+        <div class="menu-gatefold__row"><span>{{config.menu.item8name}}</span><span>{{config.menu.item8price}}</span></div>
+        <div class="menu-gatefold__row"><span>{{config.menu.item9name}}</span><span>{{config.menu.item9price}}</span></div>
+      </div>
+      <div class="menu-gatefold__contact">
+        <div class="menu-gatefold__phone">{{config.menu.phone}}</div>
+        <div class="menu-gatefold__delivery">{{config.menu.deliveryNote}}</div>
+      </div>
+    </div>
+
+    <!-- Revealed at step1 (cracking it open), before the panel tucks away -->
+    <div class="trifold__face trifold__face--back trifold__face--cover">
+      <div class="menu-gatefold__cover-tagline">{{config.menu.hoursNote}}</div>
+      <div class="menu-gatefold__cover-name" style="font-size:0.9rem;">{{config.menu.hours}}</div>
+      <div class="menu-gatefold__cover-tagline">{{config.menu.deliveryNote}}</div>
+    </div>
   </div>
+
+</div>

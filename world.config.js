@@ -262,6 +262,20 @@ export const WORLD = {
       section3Title:  "Desserts",
       item8name: "Fortune Cookie",     item8price: "incl.",
       item9name: "Almond Cookie",      item9price: "$0.75",
+      // Added for the trifold rebuild's center panel (Phase 4.4) — the
+      // gatefold-era layout only had 3 panel-widths of content (sections
+      // 1-3 above); the trifold's 3-panel flat spread has one more
+      // section's worth of room, filled with the audit's Chef's Picks /
+      // Combo Plates content.
+      section4Title:  "Chef's Picks",
+      item10name: "General Tso's Chicken", item10price: "$8.25",
+      item11name: "Peking Duck (half)",    item11price: "$16.00",
+      item12name: "Mapo Tofu",             item12price: "$7.75",
+      section5Title:  "Combo Plates",
+      item13name: "Any 2 items + rice", item13price: "$9.95",
+      item14name: "Any 3 items + rice", item14price: "$12.95",
+      hours:      "11 AM – 9:30 PM",
+      hoursNote:  "Open Daily",
     },
 
     // ── mailer-clearance-01 ───────────────────────────────────────────────

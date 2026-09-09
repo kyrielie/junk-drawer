@@ -269,82 +269,69 @@ a {
 }
 
 /* ── Generic 3D flip — shape ROTATE ──────────────────────────────────────────
-   Additive .piece-front/.piece-back markers (added in mail/*.html alongside
-   each family's own classes — .postcard-front, .cd-sleeve__back, etc.) let
-   one rule pair drive every rotate-shape family, instead of writing the
-   same backface-visibility/rotateY pair six times. Scoped to .is-zoomed so
-   it has zero effect on how any of these look at rest in the pile. */
-.mail-piece.is-zoomed .piece-front,
-.mail-piece.is-zoomed .piece-back {
-  /* Both faces stack in the SAME grid cell (see the family rule below),
-     which auto-sizes to whichever face is naturally taller. width/height
-     100% then makes both faces fill that one shared box, so front and
-     back are always the same rectangle — no per-family magic number to
-     keep in sync (a fixed height:420px used to be hard-coded here for
-     every family regardless of its actual size, which is why e.g. the
-     220px-square cd-sleeve/mailer-aol back rendered as a tall 220x420
-     mismatch instead of matching its front). */
+   Rebuilt per mail-piece-fix-plan.md Phase 2.1: this is one rigid body per
+   piece, not two counter-rotating faces. The family root (.cd-sleeve,
+   .greeting-card-seasonal, .valpak, .ad-postcard) is the thing that
+   rotates; .piece-front/.piece-back are static children — .piece-back is
+   statically pre-rotated 180deg and rides along with the root, masked by
+   backface-visibility so only one face is ever showing. Masking here is
+   UNCONDITIONAL (not scoped to .is-zoomed) — that's what actually hides
+   the back face at rest; the old .is-zoomed-scoped version left both
+   faces visibly stacked whenever the piece wasn't zoomed. */
+.piece-front,
+.piece-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.piece-back {
+  transform: rotateY(180deg);
+}
+
+:is(.cd-sleeve, .greeting-card-seasonal, .valpak, .ad-postcard) {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.mail-piece.is-zoomed :is(.cd-sleeve, .greeting-card-seasonal, .valpak, .ad-postcard) {
+  box-shadow: var(--shadow-paper);
+  display: grid;
+  grid-template-columns: 100%;
+  position: relative;
+  perspective: 1400px;
+}
+
+.mail-piece.is-zoomed.is-flipped :is(.cd-sleeve, .greeting-card-seasonal, .valpak, .ad-postcard) {
+  transform: rotateY(180deg);
+}
+
+.mail-piece.is-zoomed :is(.cd-sleeve, .greeting-card-seasonal, .valpak, .ad-postcard) :is(.piece-front, .piece-back) {
+  position: static;
+  inset: auto;
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  /* Anchor to the left edge — see .postcard-front/.postcard-back (css §10)
-     for why this shouldn't be a center-axis spin. */
-  transform-origin: left center;
 }
 
-.mail-piece.is-zoomed .piece-back {
-  transform: rotateY(180deg);
-}
-
-.mail-piece.is-zoomed.is-flipped .piece-front {
-  transform: rotateY(180deg);
-}
-
-.mail-piece.is-zoomed.is-flipped .piece-back {
-  transform: rotateY(0deg);
-}
-
-/* Perspective + 3D context for every rotate-shape root. .postcard already
-   has its own (kept, see css §6) — these five are the ones that needed it
-   added. Scoped to .is-zoomed for the same reason as above. */
-.mail-piece.is-zoomed .cd-sleeve,
-.mail-piece.is-zoomed .kraft-mailer,
-.mail-piece.is-zoomed .summons,
-.mail-piece.is-zoomed .greeting-card-seasonal,
-.mail-piece.is-zoomed .valpak,
-.mail-piece.is-zoomed .ad-postcard {
-  display: grid;
-  position: relative;
-  perspective: 1400px;
-  transform-style: preserve-3d;
-}
-
-/* greeting-card-seasonal's front/inside had no hide-by-default rule at all
-   (both rendered stacked, all the time) — give it the same display:none
-   convention every other family already uses, only relevant once zoomed. */
-.greeting-card-seasonal__inside {
-  display: none;
-}
-.mail-piece.is-zoomed .greeting-card-seasonal__inside {
-  display: block;
-}
-.mail-piece.is-zoomed .summons__interior {
-  display: block;
-}
-.mail-piece.is-zoomed .kraft-mailer__interior {
-  display: flex;
-}
+/* Note: kraft-mailer and summons both used to be excluded from the rotate
+   group above and given their own bespoke perspective rule here. Both
+   have since been retired: mailer-columbia-01 now reuses the standard
+   .envelope--manila component (Phase 5 — see css §35 COLUMBIA HOUSE
+   MAILER), handled entirely by the shared envelope open/close mechanic
+   like any other envelope; summons-court-01 is now a Trifold piece (§46,
+   Phase 4). Neither needs anything in this rotate-card block at all. */
 
 /* ── Rise shape — expand the letter/card/invoice to fill the back face ──────
    openEnvelope()/closeEnvelope() (unchanged, rustle.js) still drive the
    flap-open + letter-rise flourish on zoom-enter — this is the *second*
-   beat after that, once the piece is flipped: .piece-back (added onto
-   .letter-content in mail/*.html) goes from its small risen-peek size to
-   filling the zoomed box. */
-.mail-piece.is-zoomed .piece-back.letter-content {
+   beat after that, once the piece is flipped. Per Phase 2.4: keyed off
+   .letter-content directly (NOT .piece-back — that class is reserved for
+   the rotate-flip families above; .letter-content never rotates, it
+   rises/fades, so it must not pick up backface-visibility/rotateY from
+   the unconditional .piece-back rule now that that rule is unconditional). */
+.mail-piece.is-zoomed .letter-content {
   display: block;
   position: absolute;
   inset: 0;
@@ -353,11 +340,11 @@ a {
   transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.06, 0.64, 1);
   pointer-events: none;
   background: var(--color-paper-white);
-  overflow-y: auto;
+  overflow: visible; /* paper doesn't scroll */
   padding: var(--space-lg);
 }
 
-.mail-piece.is-zoomed.is-flipped .piece-back.letter-content {
+.mail-piece.is-zoomed.is-flipped .letter-content {
   opacity: 1;
   transform: translateY(0) scale(1);
   pointer-events: auto;
@@ -555,9 +542,14 @@ a {
   height: 256px;
   background-color: var(--color-paper-white);
   border-radius: 2px;
-  overflow: hidden;
+  overflow: visible;
   transform-style: preserve-3d;
   perspective: 1000px;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.postcard.is-flipped {
+  transform: rotateY(180deg);
 }
 
 .postcard-front,
@@ -643,8 +635,6 @@ a {
   gap: var(--space-xs);
 }
 
-.postcard.is-flipped .postcard-front { transform: rotateY(180deg); }
-.postcard.is-flipped .postcard-back  { transform: rotateY(0deg); }
 
 .handwritten--margin-note {
   position: absolute;
@@ -784,15 +774,6 @@ a {
 .envelope--manila   .envelope-flap { background-color: #C4A882; }
 .envelope--personal .envelope-flap { background-color: #DDD5BB; }
 
-.envelope-flap--torn {
-  clip-path: polygon(
-    0%   0%, 100%  0%,
-    100% 8%,  90%  4%,  80%  9%,  68%  3%,  55%  8%,
-    50% 100%,
-    44%  8%,  32%  3%,  20%  9%,  10%  4%,   0%  8%
-  );
-}
-
 .envelope-flap-inner {
   position: absolute;
   inset: 0;
@@ -811,7 +792,7 @@ a {
 
    We clear the transition-delay here so it begins opening IMMEDIATELY. */
 .envelope.is-open .envelope-flap {
-  transform: rotateX(180deg) translateZ(-2.5px);
+  transform: translateZ(-2.5px) rotateX(-180deg);
   transition-delay: 0s;
 }
 
@@ -1238,7 +1219,7 @@ a {
   .letter-peek    { transition: none; }
   .mail-piece     { transition: none; }
 
-  .envelope.is-open .envelope-flap { transform: rotateX(90deg); }
+  .envelope.is-open .envelope-flap { transform: rotateX(-90deg); }
   .envelope.is-open .letter-peek   { transform: translateY(-88px); }
 }
 
@@ -1353,39 +1334,28 @@ a {
   background-color: var(--color-paper-white);
 }
 
-/* Tear strip — fades out when .is-open. Explicitly rectangular: without
-   this it silently inherited the base .envelope-flap's pointed-triangle
-   clip-path (meant for a folding envelope flap), which made this
-   supposedly-flat tear strip render as an inverted triangle. */
-.envelope-flap--tear-strip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+/* Adhesive strip — same rotateX flap mechanic as every other envelope
+   flap (see base .envelope-flap), just a short rectangular cut instead
+   of the triangular fold point, colored to match the front panel like a
+   real flap rather than a distinct tear-off band. */
+.envelope-flap--adhesive-strip {
   height: 28px;
   clip-path: none;
-  background-color: rgba(140,100,50,0.45);
-  border-bottom: 1px dashed rgba(80,55,30,0.4);
-  display: flex;
-  align-items: center;
-  padding-left: var(--space-md);
-  transform: translateZ(2px);
-  transition: opacity 0.3s ease;
-  z-index: 4;
-  pointer-events: none;
+  background-color: #C8A870;
 }
 
-.envelope--mailer.is-open .envelope-flap--tear-strip {
-  opacity: 0;
+/* Adhesive residue — darker inset band where the factory glue line
+   would be, instead of a perforated tear edge. */
+.adhesive-residue {
+  position: absolute;
+  top: 50%;
+  left: 12%;
+  right: 12%;
+  height: 10px;
+  transform: translateY(-50%);
+  background-color: rgba(90,65,35,0.35);
+  border-radius: 1px;
   pointer-events: none;
-}
-
-.tear-strip-label {
-  font-family: var(--font-body);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(80,55,30,0.7);
 }
 
 .envelope--mailer.is-open .letter-peek {
@@ -2482,13 +2452,14 @@ body::after {
   height: 256px;
   background-color: var(--color-paper-white);
   border-radius: 2px;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 
 .ad-postcard__front {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: var(--space-md) var(--space-lg);
@@ -2571,7 +2542,7 @@ body::after {
 .ad-postcard__back {
   position: absolute;
   inset: 0;
-  display: none; /* JS flips, same flip mechanic as postcard */
+  overflow: hidden;
   gap: 0;
   background-color: var(--color-paper-white);
 }
@@ -2642,7 +2613,6 @@ body::after {
 
 /* When the ad-postcard is the visible face, show front, hide back */
 #postcard-nursery-01 .ad-postcard__front  { display: flex; }
-#postcard-nursery-01 .ad-postcard__back   { display: none; }
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -2655,7 +2625,7 @@ body::after {
   width: 220px;
   height: 220px;
   border-radius: 3px;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 
@@ -2790,7 +2760,7 @@ body::after {
 .cd-sleeve__back {
   position: absolute;
   inset: 0;
-  display: none;  /* JS flips */
+  overflow: hidden;
   flex-direction: column;
   background-color: #003380;
 }
@@ -2840,97 +2810,42 @@ body::after {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   35. KRAFT MAILER (Columbia House CD shipment)
-   Coarse brown cardboard, white adhesive shipping label, dot-matrix fonts,
-   thick primitive barcode, bubble-wrap interior, invoice slip.
+   35. COLUMBIA HOUSE MAILER (CD shipment, on .envelope--manila)
+   Columbia House now reuses .envelope--manila (css §11) instead of a
+   bespoke kraft-mailer family — see the HTML comment at
+   mail/mailers/mailer-columbia-01.html for why. Everything below is the
+   small amount of piece-specific content that doesn't already exist as a
+   shared component: the logo, the "do not bend" notice, the member/
+   shipment line, and the invoice slip that lives in the letter-peek.
+   Positioning values are chosen against .envelope-front's 420×182 box,
+   same coordinate space every other envelope's return-address/permit-
+   block/barcode already use. (Ported per mail-piece-fix-plan.md Phase 5.)
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.kraft-mailer {
-  width: 480px;
-  height: 200px;
-  border-radius: 3px;
-  overflow: hidden;
-  position: relative;
+.club-logo-svg { display: block; width: 130px; height: 22px; margin-bottom: 2px; }
+
+.club-return-address {
+  margin-top: 2px;
 }
 
-.kraft-mailer__exterior {
+/* "DO NOT BEND" notice — sits below the permit block, top-right */
+.club-notice {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  /* Coarse kraft cardboard texture */
-  background-color: #9E7A42;
-  background-image:
-    repeating-linear-gradient(
-      87deg, transparent 0px, transparent 9px,
-      rgba(100,65,20,0.07) 9px, rgba(100,65,20,0.07) 10px
-    ),
-    repeating-linear-gradient(
-      177deg, transparent 0px, transparent 5px,
-      rgba(80,50,15,0.05) 5px, rgba(80,50,15,0.05) 6px
-    );
-  padding: var(--space-sm);
-  gap: var(--space-sm);
-}
-
-.kraft-mailer__logo-band {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-xs);
-  padding-bottom: var(--space-xs);
-}
-
-.kraft-mailer__logo-svg { width: 180px; height: 32px; flex-shrink: 0; }
-
-.kraft-mailer__logo-sub {
-  font-family: var(--font-body);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(26,26,26,0.55);
-}
-
-/* White adhesive shipping label */
-.kraft-mailer__label {
-  background-color: var(--color-paper-white);
-  border: 1px solid rgba(26,26,26,0.20);
-  border-radius: 1px;
-  padding: var(--space-sm) var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  position: relative;
-  flex: 1;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6),
-              1px 2px 4px rgba(80,55,30,0.18);
-}
-
-/* Return address — dot-matrix style */
-.kraft-mailer__return {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.kraft-mailer__return-line {
-  font-family: var(--font-body);
-  font-size: 0.55rem;
-  letter-spacing: 0.04em;
-  color: rgba(26,26,26,0.55);
-  line-height: 1.5;
-}
-
-/* Permit block inside label — override absolute position */
-.kraft-mailer__label .permit-block {
-  position: absolute;
-  top: var(--space-sm);
+  top: 56px;
   right: var(--space-sm);
+  width: 100px;
+  opacity: 0.75;
 }
 
-/* Recipient address — dot-matrix */
-.kraft-mailer__recipient {
-  font-size: 0.72rem;
-  margin-top: var(--space-xs);
+/* Member/shipment number — small line above the barcode, right-aligned */
+.club-acct {
+  position: absolute;
+  bottom: 22px;
+  right: var(--space-md);
+  font-family: var(--font-body);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  color: rgba(26,26,26,0.45);
 }
 
 .mail-address--dotmatrix {
@@ -2938,7 +2853,7 @@ body::after {
   letter-spacing: 0.03em;
 }
 
-.mail-address--dotmatrix .mail-address__name {
+.mail-address--dotmatrix .address-name {
   font-weight: 700;
   font-size: 0.78rem;
 }
@@ -2946,59 +2861,17 @@ body::after {
 /* Thick primitive barcode for media mail — taller, fewer bars */
 .barcode--thick {
   height: 20px;
-  margin-top: var(--space-xs);
 }
 
-.kraft-mailer__acct {
-  font-family: var(--font-body);
-  font-size: 0.52rem;
-  letter-spacing: 0.08em;
-  color: rgba(26,26,26,0.45);
-  margin-top: 2px;
-}
-
-.kraft-mailer__notice {
-  align-self: flex-end;
-  margin-top: auto;
-  opacity: 0.70;
-}
-
-/* Interior — shows when opened (overlay) */
-.kraft-mailer__interior {
-  display: none;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl);
-  background-color: var(--color-paper-white);
-  min-height: 400px;
-}
-
-/* Bubble wrap suggestion */
-.kraft-mailer__bubble-wrap {
-  width: 100%;
-  height: 60px;
-  border-radius: 2px;
-  background-image: radial-gradient(
-    circle at 50% 50%,
-    rgba(200,220,240,0.55) 30%,
-    transparent 70%
-  );
-  background-size: 18px 18px;
-  background-color: rgba(210,225,240,0.25);
-  border: 1px solid rgba(180,200,220,0.3);
-}
-
-/* Invoice slip inside mailer */
-.kraft-mailer__invoice {
+/* Invoice slip revealed inside the envelope on open (letter-peek content) */
+.club-invoice {
   font-family: var(--font-body);
   font-size: 0.72rem;
   color: var(--color-ink-black);
-  border: 1px solid rgba(80,55,30,0.15);
   padding: var(--space-md) var(--space-lg);
-  background-color: var(--color-paper-white);
 }
 
-.kraft-mailer__invoice-header {
+.club-invoice__header {
   display: flex;
   justify-content: space-between;
   font-weight: 700;
@@ -3010,14 +2883,14 @@ body::after {
   margin-bottom: var(--space-sm);
 }
 
-.kraft-mailer__invoice-row {
+.club-invoice__row {
   display: flex;
   gap: var(--space-md);
   line-height: 1.7;
   font-size: 0.70rem;
 }
 
-.kraft-mailer__invoice-label {
+.club-invoice__label {
   min-width: 140px;
   font-weight: 700;
   opacity: 0.60;
@@ -3027,14 +2900,14 @@ body::after {
   flex-shrink: 0;
 }
 
-.kraft-mailer__invoice-row--total {
+.club-invoice__row--total {
   font-weight: 700;
   border-top: 1px solid rgba(80,55,30,0.15);
   padding-top: 3px;
   margin-top: 3px;
 }
 
-.kraft-mailer__invoice-note {
+.club-invoice__note {
   font-size: 0.60rem;
   line-height: 1.6;
   opacity: 0.60;
@@ -3043,7 +2916,7 @@ body::after {
   border-top: 1px dashed rgba(80,55,30,0.20);
 }
 
-.kraft-mailer__invoice-footer {
+.club-invoice__footer {
   font-size: 0.60rem;
   opacity: 0.50;
   margin-top: var(--space-xs);
@@ -3697,25 +3570,13 @@ body::after {
 /* ═══════════════════════════════════════════════════════════════════════════
    39. JUROR SUMMONS (tri-fold self-mailer)
    Government seal, OPEN IMMEDIATELY exterior, questionnaire + sig line.
+   Rebuilt on the Trifold system (see §46) per mail-piece-fix-plan.md
+   Phase 4.3 — the old rotate-card wrapper (.summons / .summons__exterior /
+   .summons__interior / .summons__perf-edge) is retired; the content-
+   styling classes below (seal, urgent-label, details-grid, questionnaire,
+   sig-block, etc.) are unchanged and reused as-is inside the new
+   .trifold--summons panels.
    ═══════════════════════════════════════════════════════════════════════════ */
-
-.summons {
-  width: 420px;
-  border-radius: 1px;
-  overflow: hidden;
-  background-color: var(--color-paper-white);
-}
-
-/* Exterior — the folded-shut face shown on the desk */
-.summons__exterior {
-  position: relative;
-  padding: var(--space-lg) var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  background-color: var(--color-paper-white);
-  border: 1px solid rgba(80,55,30,0.15);
-}
 
 .summons__seal-block {
   display: flex;
@@ -3770,33 +3631,6 @@ body::after {
 
 .summons__recipient {
   font-size: 0.72rem;
-}
-
-/* Perforated glue-seal edges */
-.summons__perf-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 6px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(80,55,30,0.20) 0px, rgba(80,55,30,0.20) 3px,
-    transparent 3px, transparent 7px
-  );
-  pointer-events: none;
-}
-
-.summons__perf-edge--top    { top: 0; }
-.summons__perf-edge--bottom { bottom: 0; }
-
-/* Interior — full 8.5×14 unfolded document */
-.summons__interior {
-  display: none;  /* shown in overlay */
-  padding: var(--space-xl);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  line-height: 1.7;
-  background-color: var(--color-paper-white);
 }
 
 .summons__interior-header {
@@ -4216,7 +4050,7 @@ body::after {
 .valpak {
   width: 460px;
   border-radius: 3px;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 
@@ -4331,6 +4165,7 @@ body::after {
 /* Coupon insert slips */
 .valpak__inserts {
   background-color: var(--color-paper-white);
+  overflow: hidden;
   padding: var(--space-md);
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -4882,11 +4717,6 @@ body::after {
   box-shadow:
     2px 3px 6px  rgba(80, 55, 30, 0.22),
     1px 1px 2px  rgba(80, 55, 30, 0.12);
-}
-
-/* Summons — stark white, no aged paper warmth */
-#summons-court-01 .summons__exterior {
-  background-color: var(--color-paper-white);
 }
 
 /* Wedding invite — warmer shadow to match ivory paper. See circular-grocery
@@ -5952,6 +5782,396 @@ body::after {
   width: 280px;
   height: 180px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   46. TRIFOLD FOLD SYSTEM (shared) — letter-fold mechanic. Ported per
+   mail-piece-fix-plan.md Phase 4.2 from the design audit's rebuilt
+   trifold system. Three panels (left/center/right), each a two-sided
+   card (front/back), tapped through three states in fold order:
+     flat  — fully open, all three panels laid flat side by side.
+     step1 — right panel folded in first (letter-fold physics: the
+             inward-tucking panel always goes first).
+     step2 — left panel folded over on top; fully closed (default).
+   Only one panel actually moves between any two adjacent states — this is
+   driven by the Trifold JS class (see js/rustle.js), which every
+   [data-trifold] element on the page gets its own independent instance of.
+   Used by the jury summons (summons-court-01) and the Golden Dragon menu
+   (menu-restaurant-01) in place of their previous overlay-flip / gatefold
+   mechanisms.
+
+   ARCHITECTURE: .trifold is a single element, PERMANENTLY sized to the
+   flat/open spread — its width/height never change, in any state. Folding
+   is done entirely with 3D transforms (rotate + translateZ) on the
+   panels; a folded-away panel is simply rotated out of view inside the
+   same fixed box (backface-visibility:hidden hides its back face, and it
+   just sits within the box's existing bounds rather than shrinking the
+   box to match). Because the box's own size and position never change, it
+   can be centered once by a normal flex/grid parent and will stay
+   centered through every state.
+
+   One property set below (--tf-rot-0/-pos/-neg, plus the panel width/
+   height and absolute-position offsets) captures the row-vs-column
+   difference; .trifold--vertical only overrides those rather than
+   redeclaring the whole ruleset with axes swapped.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  --tf-panel-w: 200px;
+  --tf-panel-w-tuck: 194px;
+  --tf-panel-h: 320px;
+  --tf-fold-duration: 0.9s;
+  --tf-stack-unit: 20px; /* per fold-order step, so a folded panel always sits above the ones beneath it */
+}
+
+.trifold{
+  position: relative;
+  perspective: 1800px;
+  /* Sibling panels must share one 3D space to stack by actual depth
+     (translateZ), not DOM order — without this, browsers flatten each
+     panel independently and paint later-DOM-order panels (center, right)
+     over earlier ones (left) regardless of which one is actually folded
+     on top. */
+  transform-style: preserve-3d;
+  cursor: pointer;
+  /* Fixed footprint — the flat spread, always. Never transitioned. Same
+     idea as .envelope: a static box that never resizes, with its moving
+     parts absolutely positioned inside it so they can swing freely
+     without shoving anything else around or spilling into view. */
+  width: calc(var(--tf-panel-w) * 2 + var(--tf-panel-w-tuck));
+  height: var(--tf-panel-h);
+
+  /* Row (horizontal) fold defaults — vertical variant below overrides
+     these. Custom properties can't be used as a transform *function
+     name* (`var(--x)(180deg)` isn't valid CSS), so each axis stores its
+     own ready-made rotation values instead of just an axis keyword. */
+  --tf-rot-0: rotateY(0deg);
+  --tf-rot-pos: rotateY(180deg);
+  --tf-rot-neg: rotateY(-180deg);
+}
+.trifold:focus-visible{ outline: 2px solid var(--color-stamp-blue); outline-offset: 6px; }
+
+/* Panels are absolutely positioned at their FLAT resting coordinates and
+   stay there in the DOM/layout sense always — like .envelope-flap, they
+   never leave flow because they were never IN flow. Folding them (rotate
+   + translateZ) doesn't reserve or vacate any space, so a folded-away
+   panel can't crowd or peek out from behind the panel that's now on top
+   of it. */
+.trifold__panel{
+  position: absolute;
+  top: 0;
+  width: var(--tf-panel-w);
+  height: var(--tf-panel-h);
+  transform-style: preserve-3d;
+  transition: transform var(--tf-fold-duration) cubic-bezier(.6,.05,.28,1);
+}
+.trifold__panel--left{ left: 0; transform-origin: right center; }
+.trifold__panel--center{ left: var(--tf-panel-w); }
+.trifold__panel--right{
+  left: calc(var(--tf-panel-w) * 2);
+  width: var(--tf-panel-w-tuck);
+  transform-origin: left center;
+}
+.trifold:not([data-state="flat"]) .trifold__panel--center{ transform: translateZ(-1px); }
+
+/* .mail-piece's own box-shadow is only correct when .mail-piece's
+   bounding box matches what's visible — true for the envelope, not true
+   here since .trifold is a permanently full-width box holding absolutely
+   -positioned panels rather than a box that shrinks to the closed
+   cover's size. Same fix the rotate-card flip families use: null the
+   wrapper's shadow and move it onto the actual visible surface
+   (.trifold__face) instead, so the shadow always tracks the panel that's
+   really on top, at every state. */
+.mail-piece:has(.trifold) { box-shadow: none; }
+
+.trifold__face{
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  box-shadow: var(--shadow-paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 34px;
+  overflow: hidden;
+  background: var(--color-paper-white);
+  font-family: var(--font-body);
+  color: var(--color-ink-black);
+}
+/* Back faces need this per-state, not as one blanket rule: for a
+   flip-card pattern where the panel goes rotateY(0)→rotateY(180) exactly
+   once, a fixed rotateY(180deg) on .face--back works (0+180=180 shows the
+   front, 180+180=360 shows the back — they always land 180° apart). But
+   this panel is never at rotateY(0) in its resting closed state — it
+   starts pre-folded at step2's rotateY(180deg) directly, with no
+   unfolded rest frame — so a flat +180deg back-face offset stacks with
+   the panel's own 180deg to net 360deg (identity), leaving the panel's
+   FRONT facing the camera again instead of its back/cover face. The back
+   face's rotation has to be relative to what the panel itself is doing
+   at each state, not a constant — see the per-state overrides below,
+   which set each face's necessary rotation explicitly instead of relying
+   on rotate-and-add-180. */
+.trifold__face--back{ transform: var(--tf-rot-pos); }
+
+/* Cover-style faces (restaurant cover, envelope face) — solid accent
+   background, centered content, used for the faces that read as the
+   "outside" of the folded piece. */
+.trifold__face--cover{
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+/* Fold states: only the panel transforms change — no container size/
+   shift accompanies them, so nothing outside these two rules per state
+   moves. */
+.trifold[data-state="flat"] .trifold__panel--left,
+.trifold[data-state="flat"] .trifold__panel--right{
+  transform: translateZ(0px) var(--tf-rot-0);
+}
+
+.trifold[data-state="step1"] .trifold__panel--right{
+  transform: translateZ(var(--tf-stack-unit)) var(--tf-rot-neg);
+}
+.trifold[data-state="step1"] .trifold__panel--left{
+  transform: translateZ(0px) var(--tf-rot-0);
+}
+
+.trifold[data-state="step2"] .trifold__panel--right{
+  transform: translateZ(var(--tf-stack-unit)) var(--tf-rot-neg);
+}
+.trifold[data-state="step2"] .trifold__panel--left{
+  transform: translateZ(calc(var(--tf-stack-unit) * 2)) var(--tf-rot-pos);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .trifold__panel{ transition: none; }
+}
+
+/* ── Vertical (column) fold — jury summons only. Real self-mailer
+   letters like this fold along HORIZONTAL creases (top and bottom panels
+   fold in toward the middle), so the closed piece is landscape — wide
+   and short, like the #10 envelope it's standing in for — not the
+   portrait shape the horizontal/row system above produces. Same fold
+   order and physics as the row system (the bottom/tuck panel folds
+   first, then the top panel folds over on top as the outer cover), just
+   rotated 90°. Only the rotation-axis custom properties and each panel's
+   absolute top/left/width/height differ from the row system above —
+   everything else (face styling, state transforms, JS) is shared.
+   --tf-panel-w is the constant width; --tf-panel-h/-h-tuck are the
+   fold-axis panel heights (mirrors --tf-panel-w/-w-tuck above). ──────── */
+.trifold--vertical{
+  width: var(--tf-panel-w);
+  height: calc(var(--tf-panel-h) * 2 + var(--tf-panel-h-tuck));
+
+  --tf-rot-0: rotateX(0deg);
+  /* Not simply the horizontal values with X swapped for Y: the vertical
+     fold's bottom/tuck panel (--right) folds INWARD, toward the viewer,
+     to land face-to-face on the center panel underneath it (verified via
+     the rotation matrix: with transform-origin: center top, a point
+     below the pivot moves toward +Z — toward the viewer — under a
+     POSITIVE angle, not negative). The top/cover panel (--left) then
+     folds over that on top, going the other way. So --left and --right
+     end up using the *same* sign at step2, not opposite signs the way
+     the horizontal fold's left/right panels do — this is real
+     letter-fold geometry, kept as its own explicit value rather than
+     derived from the horizontal fold's convention. */
+  --tf-rot-pos: rotateX(180deg);
+  --tf-rot-neg: rotateX(-180deg);
+}
+.trifold--vertical .trifold__panel--right{
+  transform-origin: center top;
+}
+/* Override: the bottom/tuck panel folds INWARD (positive rotateX — see
+   the comment above), the opposite sign from the horizontal fold's
+   --right panel, which folds outward/away (negative rotateY). */
+.trifold--vertical[data-state="step1"] .trifold__panel--right,
+.trifold--vertical[data-state="step2"] .trifold__panel--right{
+  transform: translateZ(var(--tf-stack-unit)) var(--tf-rot-pos);
+}
+/* Absolute panel coordinates for the column layout — mirrors the row
+   layout's left/0/2× offsets, stacked in the other axis instead. */
+.trifold--vertical .trifold__panel{
+  left: 0;
+  width: 100%;
+  height: var(--tf-panel-h);
+}
+.trifold--vertical .trifold__panel--left{
+  top: 0;
+  transform-origin: center bottom;
+}
+.trifold--vertical .trifold__panel--center{
+  top: var(--tf-panel-h);
+  left: 0;
+}
+.trifold--vertical .trifold__panel--right{
+  top: calc(var(--tf-panel-h) * 2);
+  left: 0;
+  width: 100%;
+  height: var(--tf-panel-h-tuck);
+}
+/* Override: the top/cover panel folds over toward the viewer at step2 —
+   content sits ABOVE its pivot (center bottom) here, the opposite of the
+   bottom panel's below-pivot content, so it needs the opposite sign
+   (negative rotateX) to move in the same toward-viewer direction. See
+   the --tf-rot-pos comment above for the full geometry reasoning. */
+.trifold--vertical[data-state="step2"] .trifold__panel--left{
+  transform: translateZ(calc(var(--tf-stack-unit) * 2)) var(--tf-rot-neg);
+}
+
+/* ── Jury summons trifold — sizing. 380×300: a physical #10 letter-fold's
+   panels run close to this piece's own 380-wide proportions at roughly a
+   4:3 h:w ratio once folded — this keeps that real-letter feel while
+   giving each panel enough room for its content at a readable size. Type
+   sizes sit close to the rest of the site's normal 0.55–0.75rem body
+   scale. ──────────────────────────────────────────────────────────── */
+.trifold--summons{
+  --tf-panel-w: 380px;
+  --tf-panel-h: 300px;
+  --tf-panel-h-tuck: 292px;
+  --tf-fold-duration: 0.9s;
+}
+.trifold--summons .trifold__face{ padding: 14px 18px 16px; }
+.trifold--summons .trifold__face--cover{ background-color: var(--color-paper-white); }
+
+/* ── Front cover (left panel, back face) — seal, urgent notice, address.
+   This is the one face guaranteed to be seen at rest (step2, default),
+   so it gets the most generous spacing of the three faces. */
+.trifold--summons .summons__seal{ width: 52px; height: 52px; }
+.trifold--summons .summons__seal-block{ margin-bottom: 6px; }
+.trifold--summons .summons__urgent-label{ font-size: 0.82rem; letter-spacing: 0.08em; margin-bottom: 4px; }
+.trifold--summons .summons__open-notice{ font-size: 0.56rem; padding: 3px 10px; }
+.trifold--summons .summons__penalty-note{ font-size: 0.55rem; line-height: 1.5; margin-top: 6px; }
+.trifold--summons .summons__address-panel{ margin-top: auto; padding-top: 10px; }
+.trifold--summons .summons__recipient{ font-size: 0.68rem; line-height: 1.5; }
+.trifold--summons .permit-block{ font-size: 0.55rem; }
+
+/* ── Interior notice (left panel, front face) — court header + 8-row
+   details grid, revealed at step1/flat. */
+.trifold--summons .summons__interior-header{ margin-bottom: 8px; }
+.trifold--summons .summons__court-name{ font-size: 0.68rem; line-height: 1.3; }
+.trifold--summons .summons__interior-sub{ font-size: 0.55rem; margin-top: 2px; }
+.trifold--summons .summons__details-grid{ margin-bottom: 0; }
+.trifold--summons .summons__detail-row{ padding: 4px 8px; }
+.trifold--summons .summons__detail-label{ font-size: 0.55rem; min-width: 130px; }
+.trifold--summons .summons__detail-value{ font-size: 0.58rem; }
+
+/* ── Center panel — instructions + tear line + questionnaire header,
+   visible only flat. */
+.trifold--summons .summons__instructions{ font-size: 0.6rem; line-height: 1.5; margin-bottom: 10px; }
+.trifold--summons .summons__instructions p + p{ margin-top: 6px; }
+.trifold--summons .summons__tear-line{ font-size: 0.5rem; margin: 10px 0 8px; padding-top: 6px; }
+
+/* ── Questionnaire (right/tuck panel, front face) — visible only flat.
+   Its own decorative barcode is dropped: it's a duplicate of the cover
+   face's real postal barcode and, even at this larger panel size,
+   competes with the signature block for the bottom of the panel;
+   .summons__q-footer already gives the return address as text, so
+   nothing informational is lost by hiding it. */
+.trifold--summons .summons__questionnaire{ position: relative; border: none; padding: 0; }
+.trifold--summons .summons__q-header{ font-size: 0.55rem; margin-bottom: 6px; padding-bottom: 4px; }
+.trifold--summons .summons__q-body{ margin-bottom: 8px; }
+.trifold--summons .summons__q-row{ padding: 3px 0; }
+.trifold--summons .summons__q-label{ font-size: 0.55rem; min-width: 170px; }
+.trifold--summons .summons__q-field{ font-size: 0.58rem; }
+.trifold--summons .summons__sig-block{ padding-top: 8px; margin-top: 8px; }
+.trifold--summons .summons__sig-notice{ font-size: 0.5rem; line-height: 1.45; }
+.trifold--summons .summons__sig-label{ font-size: 0.55rem; }
+.trifold--summons .summons__sig-line{ font-size: 0.62rem; }
+.trifold--summons .summons__q-footer{ font-size: 0.48rem; }
+.trifold--summons .summons__questionnaire .barcode{ display: none; }
+
+/* ── Golden Dragon menu trifold — sizing ───────────────────────────────── */
+.trifold--menu{
+  --tf-panel-w: 180px;
+  --tf-panel-w-tuck: 174px;
+  --tf-panel-h: 300px;
+  --tf-fold-duration: 0.8s;
+}
+.trifold--menu .trifold__face--cover{
+  background-color: var(--color-stamp-red);
+  color: var(--color-paper-white);
+}
+
+/* ── Menu content-styling classes — reused as-is from the original
+   menu-gatefold prototype's visual styling (not its old :has()-based
+   radio-button fold mechanic, which Trifold supersedes). ─────────────── */
+.menu-gatefold__section-title {
+  font-family: var(--font-logo);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-stamp-red);
+  border-bottom: 1px solid rgba(192,57,43,0.25);
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+
+.menu-gatefold__panel > .menu-gatefold__section-title:not(:first-child) {
+  margin-top: 10px;
+}
+
+.menu-gatefold__list {
+  font-size: 0.64rem;
+  line-height: 1.75;
+}
+
+.menu-gatefold__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.menu-gatefold__contact {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(192,57,43,0.3);
+  text-align: center;
+}
+
+.menu-gatefold__phone {
+  font-family: var(--font-handwritten);
+  font-size: 0.75rem;
+  color: var(--color-stamp-red);
+}
+
+.menu-gatefold__delivery {
+  font-family: var(--font-body);
+  font-size: 0.58rem;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+
+.menu-gatefold__cover-name {
+  font-family: var(--font-logo);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--color-paper-white);
+}
+
+.menu-gatefold__cover-tagline {
+  font-family: var(--font-print);
+  font-style: italic;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.8);
+}
+
+.menu-gatefold__cover-flourish {
+  width: 54px;
+  height: 54px;
+  margin-top: 6px;
+}
+
+.menu-gatefold__cover-tap {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+}
+
 
 /* ── CROSS-CHAPTER NAV ───────────────────────────────────────────────────────
    Minimal "back to chapter one" link used by pages/chapter-two/index.html

@@ -146,7 +146,7 @@ export const MANIFEST = [
     left:          95,
     zIndex:        11,
     rotation:      -2,
-    flip:          'rotate',
+    flip:          'rise',
     ariaLabel:     'Columbia House Music Club CD shipment mailer, September 1997',
   },
 
@@ -184,7 +184,6 @@ export const MANIFEST = [
     left:          155,
     zIndex:        14,
     rotation:      -3,
-    flip:          'rotate',
     ariaLabel:     'Jackson County Circuit Court juror summons, March 1998',
   },
 

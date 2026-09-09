@@ -2,21 +2,21 @@
 
 <!--
   A kraft-paper bubble mailer. Wider and squatter than a standard envelope.
-  No flap animation — padded mailers are torn open along a perforated strip
-  at the top. Instead of the flap mechanic, the "open" state reveals a torn
-  top edge and slides the invoice up. The tear strip is a CSS element on
-  .envelope-front that shows a ragged clip-path when .is-open is toggled.
+  Opens with the same rotateX flap mechanic as every other envelope — the
+  flap here is a short rectangular adhesive strip (not the usual pointed
+  triangle) with a darker glue-line band standing in for the factory seal.
 
   DOM structure (back to front, translateZ depth):
     .envelope.envelope--mailer
       .envelope-back        translateZ(0px)   kraft brown body, bubble texture
       .letter-peek          translateZ(1px)   invoice + VHS slip inside
-      .envelope-flap        translateZ(2px)   tear strip (no rotation — tears off)
+      .envelope-flap        translateZ(2px)   adhesive strip (rotateX flip, like any flap)
       .envelope-front       translateZ(3px)   printed label face
 
   rustle.js open mechanic: clicking .envelope-front toggles .is-open,
-  which removes the tear strip via opacity and slides the invoice up.
-  No rotateX — the flap just disappears (torn off).
+  which rotates the adhesive-strip flap open and slides the invoice up —
+  the standard .envelope.is-open .envelope-flap / .letter-peek mechanic,
+  no bespoke opacity fade.
 -->
 
 <div class="envelope envelope--mailer" data-open="false">
@@ -38,7 +38,7 @@
 
   <!-- translateZ(1) ── Contents: invoice + return slip ──────────────────── -->
   <div class="letter-peek letter-peek--mailer">
-    <div class="letter-content piece-back" aria-hidden="true">
+    <div class="letter-content" aria-hidden="true">
 
       <div class="invoice invoice--suncoast">
 
@@ -189,21 +189,15 @@
     </div><!-- /letter-content -->
   </div><!-- /letter-peek -->
 
-  <!-- translateZ(2) ── Tear strip across top ────────────────────────────── -->
+  <!-- translateZ(2) ── Adhesive strip across top ────────────────────────── -->
   <!--
-    Not a rotating flap — a perforated tear strip.
-    .is-open: opacity 0 (torn off), letter-peek slides up.
-    Styled as a darker kraft band with perforation dots.
+    Uses the standard rotateX flap mechanic (see base .envelope-flap /
+    .envelope.is-open .envelope-flap) — same as any other envelope flap,
+    just a short rectangular cut instead of the pointed triangle, styled
+    to match the front panel with a darker glue-line band.
   -->
-  <div class="envelope-flap envelope-flap--tear-strip" aria-hidden="true">
-    <div class="tear-strip-perf" aria-hidden="true">
-      <svg viewBox="0 0 520 6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="100%" height="6">
-        <line x1="0" y1="3" x2="520" y2="3"
-              stroke="rgba(80,55,30,0.5)" stroke-width="1"
-              stroke-dasharray="3,3"/>
-      </svg>
-    </div>
-    <span class="tear-strip-label">TEAR HERE ▸</span>
+  <div class="envelope-flap envelope-flap--adhesive-strip" aria-hidden="true">
+    <div class="adhesive-residue" aria-hidden="true"></div>
   </div>
 
   <!-- translateZ(3) ── Printed label face ───────────────────────────────── -->

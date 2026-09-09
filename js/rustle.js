@@ -584,7 +584,12 @@ function exitZoom(piece, { toss = false } = {}) {
   if (!piece.classList.contains('is-zoomed')) return;
 
   piece.querySelector('.zoom-controls')?.remove();
-  piece.classList.remove('is-zoomed', 'is-flipped');
+  // Only remove is-flipped synchronously here — is-zoomed is removed below,
+  // deferred until the rotor's own rotate-back transition finishes. Removing
+  // both in the same tick strips the perspective/preserve-3d context (which
+  // lives on rules scoped to .is-zoomed) before the 0.6s transition can
+  // play, so the piece would snap flat instantly instead of turning over.
+  piece.classList.remove('is-flipped');
   piece.removeAttribute('aria-expanded');
   delete piece.dataset.zoomed;
   delete piece.dataset.zoomTx;
@@ -599,6 +604,20 @@ function exitZoom(piece, { toss = false } = {}) {
   setTransform(piece);
   if (zoomBackdrop) zoomBackdrop.classList.remove('is-visible');
   if (zoomedPiece === piece) zoomedPiece = null;
+
+  const rotor = piece.querySelector(
+    '.postcard, .cd-sleeve, .valpak, .ad-postcard, .greeting-card-seasonal'
+  ) || piece;
+  let done = false;
+  const finishClose = (ev) => {
+    if (ev && ev.target !== rotor) return; // ignore bubbled child transitions
+    if (done) return;
+    done = true;
+    piece.classList.remove('is-zoomed');
+    rotor.removeEventListener('transitionend', finishClose);
+  };
+  rotor.addEventListener('transitionend', finishClose);
+  setTimeout(finishClose, 650); // fallback, matches the 0.6s flip duration; covers prefers-reduced-motion (no transition fires)
 
   if (toss) {
     sendToDrawer(piece);
@@ -633,10 +652,13 @@ function onPieceTap(piece, e) {
 
 // ── PIECE CLICK ───────────────────────────────────────────────────────────────
 // Generic fallback for shapes with no dedicated front-element binding above
-// (cd-sleeve, kraft-mailer, valpak, summons, greeting-card-seasonal, and
-// every single-sided Bucket B piece — clippings, notes, photos, menu,
-// circular, desk objects). Those still zoom on tap; they just have no
-// dataset.flip, so onPieceTap's toggleFlip() call is a no-op for them.
+// (cd-sleeve, valpak, greeting-card-seasonal, and every single-sided Bucket B
+// piece — clippings, notes, photos, circular, desk objects). Those still
+// zoom on tap; they just have no dataset.flip, so onPieceTap's toggleFlip()
+// call is a no-op for them. kraft-mailer (mailer-columbia-01) now reuses
+// .envelope--manila and is handled by bindEnvelope() instead. summons-court-01
+// and menu-restaurant-01 are Trifold pieces (see class Trifold above) with
+// their own click handling — onPieceClick() skips them entirely.
 
 function onPieceClick(e) {
   const piece = e.currentTarget;
@@ -650,6 +672,12 @@ function onPieceClick(e) {
     e.target.closest('.letter-peek')            ||
     e.target.closest('.zoom-controls')
   ) return;
+
+  // Trifold pieces (summons-court-01, menu-restaurant-01) manage their own
+  // open/close state via the Trifold class's own click handler (which
+  // calls e.stopPropagation()), not via is-zoomed/is-flipped — don't let
+  // the generic zoom-tap routing double-fire on them.
+  if (piece.querySelector('[data-trifold]')) return;
 
   onPieceTap(piece, e);
 }
@@ -707,6 +735,102 @@ export function generateBarcode(el) {
   el.appendChild(svg);
 }
 
+// ── TRIFOLD ──────────────────────────────────────────────────────────────────
+//
+// Tappable, animated letter-fold panel used by summons-court-01 and
+// menu-restaurant-01 in place of their old overlay-flip / gatefold
+// mechanisms (see css §40 TRIFOLD FOLD SYSTEM for the flat/step1/step2
+// state model and the fold-order comments in each piece's markup for what
+// each face maps to). Give any container data-trifold with three
+// .trifold__panel children (--left, --center, --right), each holding two
+// .trifold__face children (--front, --back). Every [data-trifold] element
+// gets its own independent instance. The whole element is the tap target
+// (click or Enter/Space); onPieceClick() above skips its generic zoom-tap
+// routing for any piece containing [data-trifold] so the two mechanisms
+// never double-fire.
+class Trifold {
+  static STATES = ['flat', 'step1', 'step2'];
+  static LABELS = { flat: 'fully open', step1: 'partly open', step2: 'closed' };
+
+  constructor(root){
+    this.root = root;
+    this.state = root.dataset.state || 'step2';
+    this.animating = false;
+    this.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.foldDuration = parseFloat(getComputedStyle(root).getPropertyValue('--tf-fold-duration')) * 1000 || 900;
+
+    this.liveRegion = document.createElement('span');
+    this.liveRegion.setAttribute('role', 'status');
+    this.liveRegion.style.cssText = 'position:absolute;left:-9999px;';
+    root.insertAdjacentElement('afterend', this.liveRegion);
+
+    root.setAttribute('role', 'button');
+    root.setAttribute('tabindex', '0');
+    this._announce();
+
+    root.addEventListener('click', (e) => { e.stopPropagation(); this._activate(); });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      this._activate();
+    });
+  }
+
+  open(){
+    const idx = Trifold.STATES.indexOf(this.state);
+    if (idx > 0) this._goToState(Trifold.STATES[idx - 1]);
+  }
+  close(){ this._goToState('step2'); }
+  _activate(){
+    if (this.animating) return;
+    this.state === 'flat' ? this.close() : this.open();
+  }
+  _goToState(target){
+    let current = Trifold.STATES.indexOf(this.state);
+    const targetIndex = Trifold.STATES.indexOf(target);
+    if (current === targetIndex) return;
+    if (this.reduceMotion){ this._setState(target); return; }
+
+    this.animating = true;
+    this.root.setAttribute('aria-disabled', 'true');
+    const direction = targetIndex > current ? 1 : -1;
+    const legPanel = ['right', 'left'];
+
+    const advance = () => {
+      const leg = Math.min(current, current + direction);
+      const panel = this.root.querySelector(`.trifold__panel--${legPanel[leg]}`);
+      current += direction;
+      this._setState(Trifold.STATES[current]);
+      const done = current === targetIndex;
+      const finish = done
+        ? () => { this.animating = false; this.root.removeAttribute('aria-disabled'); }
+        : advance;
+
+      let settled = false;
+      const onEnd = () => { if (settled) return; settled = true; finish(); };
+      panel.addEventListener('transitionend', onEnd, { once: true });
+      setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        panel.removeEventListener('transitionend', onEnd);
+        finish();
+      }, this.foldDuration + 150);
+    };
+    advance();
+  }
+  _setState(state){
+    this.state = state;
+    this.root.dataset.state = state;
+    this._announce();
+  }
+  _announce(){
+    const label = Trifold.LABELS[this.state];
+    const action = this.state === 'flat' ? 'close' : 'open';
+    this.root.setAttribute('aria-label', `Trifold, ${label}. Activate to ${action}.`);
+    this.liveRegion.textContent = label;
+  }
+}
+
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 function init() {
@@ -724,6 +848,10 @@ function init() {
 
   bindPullTabs(canvas);
   canvas.querySelectorAll('.barcode[data-zip]').forEach(generateBarcode);
+
+  // Trifold pieces loaded dynamically from the manifest still pick up their
+  // own instance here, same lifecycle as every other piece behavior above.
+  canvas.querySelectorAll('[data-trifold]').forEach(el => new Trifold(el));
 
   if (canvas.classList.contains('drawer-interior--pile')) {
     refreshLiftable(canvas);
