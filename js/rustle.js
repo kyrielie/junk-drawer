@@ -478,6 +478,57 @@ function sendToDrawer(pieceEl) {
   }, 380);
 }
 
+function sendToInterior(pieceEl) {
+  const interior = document.getElementById('drawer-interior');
+  const desk     = document.getElementById('desk');
+  const emptyLabel = document.getElementById('desk-empty');
+  if (!interior) return;
+
+  const rot = parseFloat(pieceEl.dataset.rot || '0');
+
+  pieceEl.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+  pieceEl.style.opacity    = '0';
+  pieceEl.style.transform  = `rotate(${rot}deg) scale(0.92) translateY(-12px)`;
+
+  setTimeout(() => {
+    pieceEl.remove();
+
+    if (desk && emptyLabel) {
+      const remaining = desk.querySelectorAll('.mail-piece');
+      if (remaining.length === 0) {
+        emptyLabel.classList.remove('is-hidden');
+      }
+    }
+
+    pieceEl.style.transition = '';
+    pieceEl.style.opacity    = '';
+    pieceEl.style.transform  = `rotate(${rot}deg)`;
+
+    const h    = hashStr(pieceEl.id || String(Math.random()));
+    const cW   = interior.offsetWidth  || 800;
+    const cH   = interior.offsetHeight || 600;
+    const newX = Math.round((cW / 2) - 150 + ((h % 100) - 50));
+    const newY = Math.round((cH / 2) - 100 + (((h >> 4) % 80) - 40));
+
+    pieceEl.style.left       = `${Math.max(20, newX)}px`;
+    pieceEl.style.top        = `${Math.max(20, newY)}px`;
+    pileHighZ++;
+    pieceEl.style.zIndex     = String(pileHighZ);
+    pieceEl.dataset.baseZ    = String(pileHighZ);
+    pieceEl.dataset.rot      = String(rot);
+    pieceEl.style.setProperty('--arrive-rot', `${rot}deg`);
+
+    pieceEl.classList.add('is-arriving');
+    interior.appendChild(pieceEl);
+
+    bindHover(pieceEl);
+    bindDrag(pieceEl, interior);
+    refreshLiftable(interior);
+
+    setTimeout(() => pieceEl.classList.remove('is-arriving'), 500);
+  }, 380);
+}
+
 // ── ZOOM & FLIP ────────────────────────────────────────────────────────────────
 //
 // Replaces the old "click piece -> open a modal overlay" flow. Tapping a
@@ -537,16 +588,17 @@ function buildZoomControls(piece) {
     controls.appendChild(flipBtn);
   }
 
-  const sendBtn = document.createElement('button');
-  sendBtn.type = 'button';
-  sendBtn.className = 'zoom-send-btn';
-  sendBtn.setAttribute('aria-label', 'Send this piece to the drawer');
-  sendBtn.textContent = '↓ Send to drawer';
-  sendBtn.addEventListener('click', (e) => {
+  const isDesk = piece.parentElement && piece.parentElement.id === 'desk';
+  const actionBtn = document.createElement('button');
+  actionBtn.type = 'button';
+  actionBtn.className = isDesk ? 'zoom-return-btn' : 'zoom-send-btn';
+  actionBtn.setAttribute('aria-label', isDesk ? 'Return this piece to the drawer pile' : 'Send this piece to the drawer');
+  actionBtn.textContent = isDesk ? '↑ Return to drawer' : '↓ Send to drawer';
+  actionBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    exitZoom(piece, { toss: true });
+    exitZoom(piece, { toss: true, returnToPile: isDesk });
   });
-  controls.appendChild(sendBtn);
+  controls.appendChild(actionBtn);
 
   return controls;
 }
@@ -567,6 +619,11 @@ function enterZoom(piece) {
   piece.style.zIndex = '9500';
   setTransform(piece);
 
+  if (container && container.id === 'desk') {
+    const drawer = document.getElementById('drawer');
+    if (drawer) drawer.classList.add('drawer--zoomed-child');
+  }
+
   if (piece.dataset.flip === 'rise') {
     const envelope = piece.querySelector('.envelope, .envelope--mailer');
     if (envelope) openEnvelope(envelope);
@@ -580,8 +637,11 @@ function enterZoom(piece) {
   piece.querySelector('.zoom-controls button')?.focus();
 }
 
-function exitZoom(piece, { toss = false } = {}) {
+function exitZoom(piece, { toss = false, returnToPile = false } = {}) {
   if (!piece.classList.contains('is-zoomed')) return;
+
+  const drawer = document.getElementById('drawer');
+  if (drawer) drawer.classList.remove('drawer--zoomed-child');
 
   piece.querySelector('.zoom-controls')?.remove();
   // Only remove is-flipped synchronously here — is-zoomed is removed below,
@@ -620,7 +680,11 @@ function exitZoom(piece, { toss = false } = {}) {
   setTimeout(finishClose, 650); // fallback, matches the 0.6s flip duration; covers prefers-reduced-motion (no transition fires)
 
   if (toss) {
-    sendToDrawer(piece);
+    if (returnToPile) {
+      sendToInterior(piece);
+    } else {
+      sendToDrawer(piece);
+    }
   } else {
     piece.style.zIndex = piece.dataset.baseZ || '';
   }
@@ -684,6 +748,12 @@ function onPieceClick(e) {
 
 function bindPieceClick(piece) {
   piece.addEventListener('click', onPieceClick);
+  piece.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('button, input, [data-trifold]')) return;
+    e.preventDefault();
+    onPieceTap(piece, e);
+  });
 }
 
 // ── POSTNET BARCODE GENERATOR ─────────────────────────────────────────────────

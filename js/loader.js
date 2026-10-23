@@ -124,8 +124,13 @@ function buildPieceElement(innerHtml, entry) {
   }
 
   if (entry.ariaLabel) {
-    wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label', entry.ariaLabel);
+  }
+  if (entry.decorative) {
+    wrap.setAttribute('role', 'img');
+  } else {
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('tabindex', '0');
   }
 
   return wrap;

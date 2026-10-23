@@ -5,24 +5,50 @@
  * TABLE OF CONTENTS
  *   1.  Custom Properties (palette, type, shadow, spacing)
  *   2.  Reset & Base
- *   3.  Site Nav
- *   4.  Canvas (desk surface)
+ *   3.  [Site Nav — removed]
+ *   4.  Drawer-Interior (inside of drawer)
  *   5.  Mail Piece (base wrapper)
  *   6.  Image Frame & Missing Fallback
  *   7.  Tape
  *   8.  Stamps
  *   9.  Postmarks
  *  10.  Postcard
- *  11.  Envelope
- *  12.  Letter
+ *  11.  Envelope (Sequential Animation & Full Flip)
+ *  12.  Letter (inside envelope)
  *  13.  Appointment Card
  *  14.  Rubber Stamps
  *  15.  Barcodes
- *  16.  Address blocks
- *  17.  Letter Overlay (modal)
- *  18.  Utility classes
- *  19.  Reduced-motion overrides
- *  20.  Print styles
+ *  16.  Address Blocks
+ *  17.  [Letter Overlay — retired, replaced by Zoom & Flip]
+ *  18.  Utility Classes
+ *  19.  Reduced-Motion Overrides
+ *  20.  Print Styles
+ *  21.  Pull Tab (inline reveal strip)
+ *  22.  Mailer (padded kraft mailer)
+ *  23.  Greeting Card (inside square envelope)
+ *  24.  Invoice (inside padded mailer)
+ *  25.  Nursery Postcard
+ *  26.  Scroll-Progress Indicator
+ *  27.  Drawer (junk-mail drawer shell & face)
+ *  28.  Pile Mode (stacked drawer interior)
+ *  29.  [Send to Desktop action bar — retired]
+ *  30.  [Desktop Page — removed]
+ *  31.  Desk (pieces sent from drawer-interior)
+ *  32.  Permit Block
+ *  33.  Ad Postcard
+ *  34.  CD-ROM / Floppy Sleeve (AOL mailer)
+ *  35.  Columbia House Mailer (CD shipment, on .envelope--manila)
+ *  36.  Credit Envelope (No. 10 glossy)
+ *  37.  Return Envelope
+ *  38.  Grocery Circular
+ *  39.  Juror Summons
+ *  40.  Charity Envelope
+ *  41.  ValPak Coupon Envelope
+ *  42.  Wedding Invitation
+ *  43.  Campaign Mailer
+ *  44.  Piece-Specific ID Overrides
+ *  45.  Fragment-Local Classes
+ *  46.  Trifold Fold System (shared letter-fold mechanic)
  */
 
 
@@ -249,7 +275,8 @@ a {
 }
 
 .zoom-flip-btn,
-.zoom-send-btn {
+.zoom-send-btn,
+.zoom-return-btn {
   font-family: var(--font-body);
   font-size: 0.78rem;
   color: var(--color-ink-black);
@@ -263,8 +290,10 @@ a {
 
 .zoom-flip-btn:hover,
 .zoom-send-btn:hover,
+.zoom-return-btn:hover,
 .zoom-flip-btn:focus-visible,
-.zoom-send-btn:focus-visible {
+.zoom-send-btn:focus-visible,
+.zoom-return-btn:focus-visible {
   background: var(--color-aged-paper);
 }
 
@@ -361,6 +390,11 @@ a {
   will-change: transform;
   cursor: default;
   transition: var(--transition-lift);
+}
+
+.mail-piece:focus-visible {
+  outline: 2px dashed rgba(80, 55, 30, 0.65);
+  outline-offset: 4px;
 }
 
 /* Desk props (pen, wax seal, postmark, etc.) aren't paper — box-shadow
@@ -1772,7 +1806,7 @@ a {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   21. DRAWER — junk-mail drawer. Starts covering the viewport.
+   27. DRAWER — junk-mail drawer. Starts covering the viewport.
        Handle is at the TOP. User pulls DOWN to open.
        Drawer slides DOWN off-screen (translateY +100vh), revealing desk.
 
@@ -1809,6 +1843,10 @@ a {
   transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
   pointer-events: all;
+}
+
+#drawer.drawer--zoomed-child {
+  z-index: 9600;
 }
 
 /* Slides DOWN off-screen to reveal desk */

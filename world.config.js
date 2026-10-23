@@ -654,7 +654,7 @@ export const WORLD = {
   //
   // Used in <head> meta tags. Update index.html OG tags to match if you
   // change these — they are not auto-injected into <head> by loader.js
-  // (loader.js only touches #canvas children).
+  // (loader.js only touches #drawer-interior children).
 
   meta: {
     siteTitle:   "Postcard",

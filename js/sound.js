@@ -24,9 +24,18 @@
 // ── Sound file map ─────────────────────────────────────────────────────────
 
 const SOUND_URLS = {
-  rustle:      ['sounds/rustle.webm',       'sounds/rustle.mp3'],
-  drawerOpen:  ['sounds/drawer-open.webm',  'sounds/drawer-open.mp3'],
-  drawerClose: ['sounds/drawer-close.webm', 'sounds/drawer-close.mp3'],
+  rustle:      [
+    new URL('../sounds/rustle.webm', import.meta.url).href,
+    new URL('../sounds/rustle.mp3', import.meta.url).href,
+  ],
+  drawerOpen:  [
+    new URL('../sounds/drawer-open.webm', import.meta.url).href,
+    new URL('../sounds/drawer-open.mp3', import.meta.url).href,
+  ],
+  drawerClose: [
+    new URL('../sounds/drawer-close.webm', import.meta.url).href,
+    new URL('../sounds/drawer-close.mp3', import.meta.url).href,
+  ],
 };
 
 // How many seconds of the rustle file to play per hit.
@@ -46,6 +55,7 @@ let   loaded  = false;
 // Calls to playRustle() that arrived before loadAll() finished are queued
 // here (capped at 1 so a held-down drag never stacks dozens of plays).
 const pendingPlay = [];
+let pendingDrawer = null; // type ('open' | 'close') queued if drawer moved before buffers loaded
 
 let rustleSource = null;    // currently-playing rustle node (may still be audible)
 
@@ -90,6 +100,11 @@ async function loadAll() {
   while (pendingPlay.length) {
     const { opts } = pendingPlay.shift();
     playRustle(opts);
+  }
+  if (pendingDrawer) {
+    const type = pendingDrawer;
+    pendingDrawer = null;
+    playDrawer(type);
   }
 }
 
@@ -171,8 +186,13 @@ export function playRustle(opts = {}) {
  * @param {'open'|'close'} type
  */
 export function playDrawer(type) {
-  if (!ctx || !loaded) return;
-  playBuffer(type === 'open' ? 'drawerOpen' : 'drawerClose', {
+  const key = type === 'open' ? 'drawerOpen' : 'drawerClose';
+  if (!buffers[key]) {
+    pendingDrawer = type;
+    loadAll();
+    return;
+  }
+  playBuffer(key, {
     rate: 1.0,
     gain: DRAWER_GAIN,
   });
@@ -187,9 +207,8 @@ document.addEventListener('pointerdown', loadAll, { once: true });
 document.addEventListener('keydown',     loadAll, { once: true });
 
 // ── Drawer event bridge ────────────────────────────────────────────────────
-// The drawer mechanic lives in an inline <script> in index.html (not a
-// module) so it cannot import playDrawer directly. Instead it dispatches
-// custom events that we listen for here.
+// The drawer mechanic in js/drawer.js dispatches custom events ('drawer:open',
+// 'drawer:close') that we listen for here.
 
 document.addEventListener('drawer:open',  () => playDrawer('open'));
 document.addEventListener('drawer:close', () => playDrawer('close'));

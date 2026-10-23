@@ -321,10 +321,7 @@ exists anywhere in the DOM or CSS.
 
 ## CSS section index (`main.css`, ~6100 lines)
 
-Sections are numbered in block comments (`/* N. NAME */`). The numbering has
-some historical gaps/duplicates from past edits (there are two "21"s, for
-example) — trust the section *names*, not strict numeric order, when
-searching. Rough map:
+Sections are numbered in block comments (`/* N. NAME */`). Rough map:
 
 | Sections | Contents |
 |---|---|
@@ -333,14 +330,15 @@ searching. Rough map:
 | 5 | `.mail-piece` base wrapper |
 | 6–18 | Mail piece types: image frames, tape, stamps, postmarks, postcards, envelopes, letters, appointment cards, rubber stamps, barcodes, address blocks, utility classes |
 | 19–20 | Reduced-motion overrides, print styles |
-| 21 | Pull tab (inline reveal strip) **and**, later in the file, the drawer shell (`#drawer`, `#drawer-face`) — duplicate section number, both present |
+| 21 | Pull tab (inline reveal strip) |
 | 22–26 | Mailer, greeting card, invoice, nursery-postcard overrides, scroll-progress indicator |
-| 27 | Canvas/pile entry animation |
+| 27 | `#drawer` shell and `#drawer-face` front panel |
 | 28 | Pile mode (`.drawer-interior--pile`) |
-| 30 | *(removed 2026-08-28)* — used to hold a dead `#desktop-nav`/`#desktop-canvas`/`#desktop-empty`/`#desktop-count` "sorting surface" UI for a chapter-two concept that was never wired up anywhere. Confirmed unreferenced repo-wide and deleted — see changelog and "Known tech debt" below. |
-| 31 | `#desk` — pieces sent from `#drawer-interior` |
+| 30 | *(removed 2026-08-28)* — dead desktop concept |
+| 31 | `#desk` — pieces sent from `#drawer-interior` onto desk surface |
 | 32–43 | Piece-specific styling for each fragment family (permit block, ad postcard, CD-ROM sleeve, kraft mailer, credit envelope, return envelope, grocery circular, juror summons, charity envelope, ValPak envelope, wedding invitation, campaign mailer) |
 | 44–45 | Piece-specific ID overrides, fragment-local classes |
+| 46 | Shared Trifold fold system (letter-fold mechanic for `summons-court-01` and `menu-restaurant-01`) |
 
 ---
 
