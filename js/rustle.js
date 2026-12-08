@@ -178,14 +178,24 @@ function bindDrag(piece, container) {
   let startY   = null;
   let origLeft = 0;
   let origTop  = 0;
+  let maxLeft  = 0;
+  let maxTop   = 0;
   let zoomOrigTx = 0;
   let zoomOrigTy = 0;
   let hasMoved = false;
   let rustleAt = 0;
+  let rafId = null;
+  let pendingLeft = 0;
+  let pendingTop  = 0;
+  let pendingZoomTx = 0;
+  let pendingZoomTy = 0;
 
   const handlers = {};
 
   handlers.pointerdown = (e) => {
+    // Zoom controls buttons, pull tabs, and trifolds manage their own interactions
+    if (e.target.closest('.zoom-controls, .pull-tab, [data-pull-tab], [data-trifold], .menu-gatefold__cover-tap')) return;
+
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     playRustle({ force: true });
@@ -196,20 +206,18 @@ function bindDrag(piece, container) {
       // already pinned above everything else while zoomed).
       zoomOrigTx = parseFloat(piece.dataset.zoomTx) || 0;
       zoomOrigTy = parseFloat(piece.dataset.zoomTy) || 0;
+      pendingZoomTx = zoomOrigTx;
+      pendingZoomTy = zoomOrigTy;
     } else {
       liftPiece(piece, container);
-      // Read the piece's current layout position. (Previously this was read
-      // via getBoundingClientRect() as a workaround for pieces whose
-      // style.left/top was never set — but getBoundingClientRect() returns
-      // the rotated element's axis-aligned bounding box, which is offset
-      // from the unrotated style.left/top by a rotation-dependent amount,
-      // causing a visible snap on every drag start. The real cause of
-      // "style.left never set" was the duplicate-wrapper bug in mail/*.html,
-      // now fixed (every .mail-piece in the DOM is the single node
-      // loader.js creates and positions), so the simple, accurate read is
-      // safe again.)
+      // Read the piece's current layout position.
       origLeft = parseInt(piece.style.left, 10) || 0;
-      origTop  = parseInt(piece.style.top, 10) || 0;
+      origTop  = parseInt(piece.style.top,  10) || 0;
+      // Precompute bounds once on pointerdown to prevent layout thrashing on pointermove
+      maxLeft  = Math.max(0, container.offsetWidth  - piece.offsetWidth);
+      maxTop   = Math.max(0, container.offsetHeight - piece.offsetHeight);
+      pendingLeft = origLeft;
+      pendingTop  = origTop;
     }
 
     startX   = e.clientX;
@@ -240,21 +248,38 @@ function bindDrag(piece, container) {
     }
 
     if (piece.classList.contains('is-zoomed')) {
-      piece.dataset.zoomTx = String(zoomOrigTx + dx);
-      piece.dataset.zoomTy = String(zoomOrigTy + dy);
-      setTransform(piece);
-      return;
+      pendingZoomTx = zoomOrigTx + dx;
+      pendingZoomTy = zoomOrigTy + dy;
+    } else {
+      pendingLeft = Math.max(0, Math.min(maxLeft, origLeft + dx));
+      pendingTop  = Math.max(0, Math.min(maxTop,  origTop  + dy));
     }
 
-    const maxLeft = Math.max(0, container.offsetWidth  - piece.offsetWidth);
-    const maxTop  = Math.max(0, container.offsetHeight - piece.offsetHeight);
-
-    piece.style.left = `${Math.max(0, Math.min(maxLeft, origLeft + dx))}px`;
-    piece.style.top  = `${Math.max(0, Math.min(maxTop,  origTop  + dy))}px`;
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (piece.classList.contains('is-zoomed')) {
+          piece.dataset.zoomTx = String(pendingZoomTx);
+          piece.dataset.zoomTy = String(pendingZoomTy);
+          setTransform(piece);
+        } else {
+          piece.style.left = `${pendingLeft}px`;
+          piece.style.top  = `${pendingTop}px`;
+          if (piece.id.includes('letter-opener')) {
+            checkLetterOpenerSlit(piece, container);
+          }
+        }
+      });
+    }
   };
 
   handlers.pointerup = () => {
     if (startX === null) return;
+
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
 
     const didMove = hasMoved;
     startX   = null;
@@ -269,7 +294,8 @@ function bindDrag(piece, container) {
       const distance = Math.hypot(liveTx - zoomOrigTx, liveTy - zoomOrigTy);
       piece._suppressClick = true;
       if (distance > TOSS_THRESHOLD) {
-        exitZoom(piece, { toss: true });
+        const isDesk = piece.parentElement && piece.parentElement.id === 'desk';
+        exitZoom(piece, { toss: true, returnToPile: isDesk });
       } else {
         // Snap back to centered — the existing transform transition
         // (see --transition-zoom) animates this smoothly.
@@ -286,6 +312,10 @@ function bindDrag(piece, container) {
   };
 
   handlers.pointercancel = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     startX   = null;
     hasMoved = false;
     piece.classList.remove('is-dragging');
@@ -707,8 +737,10 @@ function onPieceTap(piece, e) {
   }
   if (piece.classList.contains('is-zoomed')) {
     toggleFlip(piece);
+    recordDiscovery(piece, 'flipped');
     return;
   }
+  recordDiscovery(piece, 'inspected');
   enterZoom(piece);
 }
 
@@ -901,6 +933,177 @@ class Trifold {
   }
 }
 
+// ── PLAYABLE DESK TOOLS & COLLECTOR'S LEDGER ──────────────────────────────────
+
+const discoveredPieces = new Map();
+const STAMP_MODES = ['Off', 'KEEP', 'URGENT', 'RETURN'];
+let stampModeIndex = 0;
+
+function getStampMode() {
+  return STAMP_MODES[stampModeIndex];
+}
+
+function recordDiscovery(piece, action) {
+  if (!piece || !piece.id) return;
+  const label = piece.getAttribute('aria-label') || piece.id;
+  discoveredPieces.set(piece.id, { label, action });
+  renderLedger();
+}
+
+function renderLedger() {
+  const list = document.getElementById('ledger-list');
+  const summary = document.getElementById('ledger-summary');
+  if (!list || !summary) return;
+
+  const total = document.querySelectorAll('#drawer-interior .mail-piece, #desk .mail-piece').length;
+  const count = discoveredPieces.size;
+  summary.textContent = count === 0
+    ? `0 of ${total} items inspected. Open envelopes, flip postcards, or stamp pieces to log them.`
+    : `${count} of ${total} items logged in your blotter.`;
+
+  list.innerHTML = '';
+  for (const [id, entry] of discoveredPieces.entries()) {
+    const li = document.createElement('li');
+    li.className = 'ledger-item';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'ledger-item-name';
+    nameSpan.textContent = entry.label;
+    const actionSpan = document.createElement('span');
+    actionSpan.className = 'ledger-item-action';
+    actionSpan.textContent = entry.action;
+    li.append(nameSpan, actionSpan);
+    list.appendChild(li);
+  }
+}
+
+function checkLetterOpenerSlit(openerPiece, container) {
+  const openerRect = openerPiece.getBoundingClientRect();
+  const envelopes = container.querySelectorAll('.envelope:not(.is-open)');
+  for (const env of envelopes) {
+    const envRect = env.getBoundingClientRect();
+    const overlaps = !(
+      openerRect.right < envRect.left ||
+      openerRect.left > envRect.right ||
+      openerRect.bottom < envRect.top ||
+      openerRect.top > envRect.bottom
+    );
+    if (overlaps) {
+      openEnvelope(env);
+      const parentPiece = env.closest('.mail-piece');
+      if (parentPiece) {
+        parentPiece.classList.add('is-slit-flash');
+        setTimeout(() => parentPiece.classList.remove('is-slit-flash'), 500);
+        recordDiscovery(parentPiece, 'slit open');
+      }
+      break;
+    }
+  }
+}
+
+function applyRubberStamp(piece, clientX, clientY) {
+  const mode = getStampMode();
+  if (mode === 'Off' || !piece) return;
+
+  const rect = piece.getBoundingClientRect();
+  const relX = Math.max(18, Math.min(rect.width - 70, clientX - rect.left - 32));
+  const relY = Math.max(12, Math.min(rect.height - 32, clientY - rect.top - 12));
+
+  const mark = document.createElement('span');
+  mark.className = `user-rubber-stamp user-rubber-stamp--${mode.toLowerCase()}`;
+  mark.textContent = mode;
+  mark.style.left = `${relX}px`;
+  mark.style.top  = `${relY}px`;
+  mark.style.transform = `rotate(${(-14 + Math.random() * 24).toFixed(1)}deg)`;
+  piece.appendChild(mark);
+
+  playRustle({ force: true });
+  recordDiscovery(piece, `stamped ${mode}`);
+}
+
+function initDeskTools(canvas) {
+  const loupeBtn   = document.getElementById('tool-loupe');
+  const stampBtn   = document.getElementById('tool-stamp');
+  const stampLabel = document.getElementById('tool-stamp-label');
+  const lampBtn    = document.getElementById('tool-lamp');
+  const loupe      = document.getElementById('optical-loupe');
+  const readout    = document.getElementById('optical-loupe-readout');
+
+  if (loupeBtn && loupe && readout) {
+    let loupeActive = false;
+    loupeBtn.addEventListener('click', () => {
+      loupeActive = !loupeActive;
+      loupeBtn.setAttribute('aria-pressed', String(loupeActive));
+      canvas.classList.toggle('is-loupe-active', loupeActive);
+      loupe.classList.toggle('is-visible', loupeActive);
+      if (!loupeActive) readout.textContent = '';
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!loupeActive) return;
+      loupe.style.transform = `translate(${e.clientX - 64}px, ${e.clientY - 64}px)`;
+      const hit = document.elementsFromPoint(e.clientX, e.clientY)
+        .find(el => el.classList && el.classList.contains('mail-piece'));
+      if (hit) {
+        const label = hit.getAttribute('aria-label') || hit.id;
+        const note = hit.querySelector('.margin-note, .postmark-city, .postmark-date, .letter-body p');
+        const extra = note ? ` — "${note.textContent.trim().slice(0, 72)}"` : '';
+        readout.textContent = `${label}${extra}`;
+      } else {
+        readout.textContent = 'Hover over mail to inspect';
+      }
+    }, { passive: true });
+  }
+
+  if (stampBtn && stampLabel) {
+    stampBtn.addEventListener('click', () => {
+      stampModeIndex = (stampModeIndex + 1) % STAMP_MODES.length;
+      const mode = getStampMode();
+      stampLabel.textContent = mode;
+      stampBtn.setAttribute('aria-pressed', mode !== 'Off' ? 'true' : 'false');
+      canvas.classList.toggle('is-stamp-armed', mode !== 'Off');
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (getStampMode() === 'Off') return;
+      const piece = e.target.closest('.mail-piece');
+      if (!piece || piece.classList.contains('is-decorative-object')) return;
+      if (piece._suppressClick) {
+        piece._suppressClick = false;
+        return;
+      }
+      e.stopPropagation();
+      e.preventDefault();
+      applyRubberStamp(piece, e.clientX, e.clientY);
+    }, true);
+  }
+
+  if (lampBtn) {
+    lampBtn.addEventListener('click', () => {
+      const next = !canvas.classList.toggle('is-lamp-on') ? false : true;
+      lampBtn.setAttribute('aria-pressed', String(next));
+    });
+  }
+
+  // Ledger dialog wiring
+  const ledgerDialog = document.getElementById('ledger-dialog');
+  const openBtn      = document.getElementById('ledger-open-btn');
+  const closeBtn     = document.getElementById('ledger-close-btn');
+  if (ledgerDialog && openBtn && closeBtn) {
+    openBtn.addEventListener('click', () => {
+      renderLedger();
+      if (typeof ledgerDialog.showModal === 'function') {
+        ledgerDialog.showModal();
+      } else {
+        ledgerDialog.setAttribute('open', '');
+      }
+    });
+    closeBtn.addEventListener('click', () => ledgerDialog.close());
+    ledgerDialog.addEventListener('click', (e) => {
+      if (e.target === ledgerDialog) ledgerDialog.close();
+    });
+  }
+}
+
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 function init() {
@@ -926,6 +1129,9 @@ function init() {
   if (canvas.classList.contains('drawer-interior--pile')) {
     refreshLiftable(canvas);
   }
+
+  initDeskTools(canvas);
+  renderLedger();
 }
 
 document.addEventListener('mailLoaded', init, { once: true });

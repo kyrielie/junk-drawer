@@ -17,10 +17,13 @@
  * independently of whether mail has finished loading.
  */
 
+import { setStageProgress } from './parallax.js';
+
 function initDrawer() {
   const drawer   = document.getElementById('drawer');
   const tab      = document.getElementById('pull-tab');
   const interior = document.getElementById('drawer-interior');
+  const chrome   = document.getElementById('stage-chrome');
 
   if (!drawer || !tab || !interior) {
     console.error('[drawer] Expected #drawer, #pull-tab, and #drawer-interior in the DOM.');
@@ -30,6 +33,17 @@ function initDrawer() {
   let isOpen = false;
 
   function killBob(el) { el.style.animation = 'none'; }
+
+  function syncChrome(open) {
+    if (!chrome) return;
+    chrome.classList.toggle('is-visible', open);
+    chrome.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      chrome.removeAttribute('inert');
+    } else {
+      chrome.setAttribute('inert', '');
+    }
+  }
 
   // Shared threshold-drag state machine: track pointer travel from
   // pointerdown, commit once the drag crosses `threshold` px on release,
@@ -57,8 +71,11 @@ function initDrawer() {
       if (Math.abs(delta) > 6) dragging = true;
       if (!dragging) return;
       amount = getDragAmount(delta);
+      const offset = getOffset(delta);
       drawer.style.transition = 'none';
-      drawer.style.transform  = `translateY(${getOffset(delta)}px)`;
+      drawer.style.transform  = `translateY(${offset}px)`;
+      const maxTravel = window.innerHeight + 80;
+      setStageProgress(Math.max(0, Math.min(1, offset / maxTravel)));
     });
 
     handle.addEventListener('pointerup', () => {
@@ -68,7 +85,11 @@ function initDrawer() {
       start    = null;
       drawer.style.transition = '';
       drawer.style.transform  = '';
-      if (didDrag && amount > threshold) onCommit();
+      if (didDrag && amount > threshold) {
+        onCommit();
+      } else {
+        setStageProgress(isOpen ? 1 : 0);
+      }
     });
 
     return { isDragging: () => dragging };
@@ -77,29 +98,35 @@ function initDrawer() {
   function openDrawer(animate) {
     if (isOpen) return;
     isOpen = true;
+    setStageProgress(1);
     drawer.classList.add(animate === false ? 'drawer--open-instant' : 'drawer--open');
     drawer.setAttribute('aria-hidden', 'true');
     interior.setAttribute('aria-hidden', 'false');
+    interior.classList.add('is-unfolded');
     tab.setAttribute('aria-expanded', 'true');
+    syncChrome(true);
     document.dispatchEvent(new CustomEvent('drawer:open'));
-    setTimeout(function () { addRetractHandle(); }, animate === false ? 0 : 1100);
+    setTimeout(function () { addRetractHandle(); }, animate === false ? 0 : 700);
   }
 
   function closeDrawer() {
     if (!isOpen) return;
     isOpen = false;
+    setStageProgress(0);
     drawer.classList.remove('drawer--open', 'drawer--open-instant');
     drawer.classList.add('drawer--closing');
     drawer.setAttribute('aria-hidden', 'false');
     interior.setAttribute('aria-hidden', 'true');
+    interior.classList.remove('is-unfolded');
     tab.setAttribute('aria-expanded', 'false');
+    syncChrome(false);
     document.dispatchEvent(new CustomEvent('drawer:close'));
     const handleWrapper = document.getElementById('retract-handle-wrapper');
     if (handleWrapper) handleWrapper.remove();
     setTimeout(function () {
       drawer.classList.remove('drawer--closing');
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }, 1100);
+    }, 900);
   }
 
   function addRetractHandle() {
@@ -167,6 +194,20 @@ function initDrawer() {
       isOpen ? closeDrawer() : openDrawer(true);
     }
   });
+
+  const homeBtn = document.getElementById('chrome-home');
+  if (homeBtn) {
+    homeBtn.addEventListener('click', () => {
+      if (isOpen) closeDrawer();
+    });
+  }
+
+  // Deterministic QA / direct-open support (?open=1 or ?p=1)
+  const params = new URLSearchParams(window.location.search);
+  const pParam = parseFloat(params.get('p'));
+  if (params.get('open') === '1' || (!Number.isNaN(pParam) && pParam >= 0.5)) {
+    openDrawer(false);
+  }
 }
 
 if (document.readyState === 'loading') {

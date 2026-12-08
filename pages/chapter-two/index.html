@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Postcard, Chapter Two — a second drawer of found mail." />
-  <meta name="theme-color" content="#C8B99A" />
+  <meta name="description" content="Postcard, Chapter Two — the attic box, unfolded." />
+  <meta name="theme-color" content="#2E3B2F" />
   <meta property="og:title"        content="Postcard — Chapter Two" />
   <meta property="og:description"  content="Letters, postcards, and the things people leave behind." />
   <meta property="og:type"         content="website" />
@@ -22,60 +22,94 @@
 
 <body>
 
-  <!-- ══════════════════════════════════════════════════════════════════════
-       This page is the "second chapter" scaffold described in
-       world.config.js's "ADDING A NEW PAGE" checklist: same drawer+drawer-interior
-       shell as the root index.html, loading its own (currently empty)
-       manifest via loader.js's window.POSTCARD_MANIFEST override below.
-       WORLD (senders, postmarks, recipient) is still shared from the
-       project-root world.config.js — every chapter draws from the same
-       single source of truth, only the mail-piece list differs per page.
-       ══════════════════════════════════════════════════════════════════════ -->
+  <!-- Minimal corner chrome: hidden at p = 0, revealed once drawer opens -->
+  <header id="stage-chrome" aria-hidden="true" inert>
+    <button id="chrome-home" type="button" aria-label="Close drawer and return to cover">Postcard</button>
+    <nav class="chrome-actions" aria-label="Spread actions">
+      <button id="ledger-open-btn" type="button" class="chrome-btn">Ledger</button>
+      <a href="../../index.html" class="chrome-btn chrome-btn--primary">Chapter One</a>
+    </nav>
+  </header>
 
-  <!-- Minimal way back to chapter one — no nav system exists yet beyond this. -->
-  <a href="../../index.html" id="chapter-back-link">&larr; Chapter One</a>
-
-  <!-- ══════════════════════════════════════════════════════════════════════
-       DRAWER-INTERIOR — the inside of the drawer, revealed after pulling.
-       Mail pile lives here. Drawer slides down over it on close.
-       ══════════════════════════════════════════════════════════════════════ -->
   <div id="drawer-interior" class="drawer-interior--pile" role="main"
-       aria-label="Pile of mail on the desk" aria-hidden="true">
-    <!-- loader.js injects .mail-piece elements here -->
+       aria-label="Pile of mail in the attic box" aria-hidden="true">
+    <div id="near-frame" data-depth="near" aria-hidden="true">
+      <svg class="near-lamp" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-20,-10 L195,-10 L235,95 C175,118 85,126 15,108 L-20,60 Z" fill="#1F2E24"/>
+        <path d="M15,108 C85,126 175,118 235,95 L228,84 C172,106 86,114 20,97 Z" fill="#C8A870"/>
+        <ellipse cx="122" cy="112" rx="95" ry="16" fill="rgba(255,228,160,0.18)"/>
+      </svg>
+      <svg class="near-ruler" viewBox="0 0 320 90" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-11 160 45)">
+          <rect x="10" y="24" width="310" height="46" rx="3" fill="#B8874E" stroke="rgba(60,35,10,0.45)" stroke-width="1.5"/>
+          <line x1="10" y1="31" x2="320" y2="31" stroke="rgba(255,230,185,0.28)" stroke-width="1"/>
+          <path d="M36,24 v14 M52,24 v8 M68,24 v14 M84,24 v8 M100,24 v14 M116,24 v8 M132,24 v14 M148,24 v8 M164,24 v14 M180,24 v8 M196,24 v14 M212,24 v8 M228,24 v14 M244,24 v8 M260,24 v14 M276,24 v8"
+                stroke="rgba(45,25,8,0.55)" stroke-width="1.2"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="desk-tools" role="toolbar" aria-label="Desk tools">
+      <button type="button" id="tool-loupe" class="desk-tool-btn" aria-pressed="false" title="Toggle magnifying glass">
+        Magnifier
+      </button>
+      <button type="button" id="tool-stamp" class="desk-tool-btn" aria-pressed="false" title="Click to arm or cycle rubber stamp">
+        Stamp: <span id="tool-stamp-label">Off</span>
+      </button>
+      <button type="button" id="tool-lamp" class="desk-tool-btn" aria-pressed="false" title="Toggle warm desk lamp">
+        Lamp
+      </button>
+    </div>
+
+    <div id="optical-loupe" aria-hidden="true">
+      <div id="optical-loupe-readout"></div>
+    </div>
+
+    <div id="lamp-cone" aria-hidden="true"></div>
   </div>
 
-  <!-- Floor / side rails as desk frame -->
   <div id="drawer-floor" aria-hidden="true"></div>
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- ══════════════════════════════════════════════════════════════════════
-       DRAWER — the front face. Sits on top covering the desk on load.
-       Pull tab at top; pulling slides drawer DOWN revealing desk below.
-       "Send to drawer" moves pieces from #drawer-interior INTO #desk.
-       ══════════════════════════════════════════════════════════════════════ -->
   <div id="drawer" aria-hidden="false" role="complementary" aria-label="Mail drawer">
-
     <div id="drawer-face">
 
-      <!-- Drawer label -->
-      <div id="drawer-label">
-        <span id="drawer-wordmark">Postcard — Chapter Two</span>
-        <p id="drawer-subtitle">a second drawer of found mail</p>
+      <div class="cover-scene" data-depth="scene" aria-hidden="true">
+        <div class="cover-stitch"></div>
       </div>
 
-      <!-- ── DRAWER PILE — pieces sent here from the desk ── -->
-      <div id="desk" aria-label="Mail sorted into the drawer">
-        <!-- rustle.js injects pieces here when "Send to drawer" is clicked -->
+      <div id="drawer-label" data-depth="mid">
+        <h1 id="drawer-wordmark">Attic Box</h1>
+        <p id="drawer-subtitle">Chapter Two, 1999.</p>
+      </div>
+
+      <div class="cover-near" data-depth="near" aria-hidden="true">
+        <svg class="cover-cutout-left" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+          <g transform="rotate(-8 110 150)">
+            <rect x="20" y="88" width="210" height="130" rx="2" fill="#E8D8BA" stroke="rgba(80,55,30,0.35)" stroke-width="1.5"/>
+            <path d="M20,88 L125,162 L230,88" fill="none" stroke="rgba(80,55,30,0.35)" stroke-width="1.5"/>
+            <rect x="176" y="102" width="34" height="42" fill="#C0392B" opacity="0.88"/>
+          </g>
+        </svg>
+        <svg class="cover-cutout-right" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+          <g transform="rotate(9 210 155)">
+            <rect x="85" y="96" width="230" height="132" rx="2" fill="#D4B896" stroke="rgba(80,55,30,0.35)" stroke-width="1.5"/>
+            <rect x="255" y="110" width="38" height="46" fill="#2471A3" opacity="0.85"/>
+            <circle cx="232" cy="134" r="20" fill="none" stroke="rgba(80,55,30,0.45)" stroke-width="1.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="desk" aria-label="Mail sorted onto the desk">
         <div id="desk-empty" aria-hidden="true">
-          <span>drawer is empty</span>
+          <span>desk blotter is clear</span>
         </div>
       </div>
 
-      <!-- Pull tab — at the TOP of the drawer face -->
       <div id="pull-tab-wrapper">
         <button
           id="pull-tab"
-          aria-label="Pull the drawer open to reveal the desk"
+          aria-label="Pull the drawer open to unfold the attic box"
           aria-expanded="false"
           aria-controls="drawer-interior"
         >
@@ -116,22 +150,24 @@
         </button>
       </div>
 
-    </div><!-- /drawer-face -->
-  </div><!-- /drawer -->
+    </div>
+  </div>
+
+  <dialog id="ledger-dialog" aria-labelledby="ledger-title">
+    <div class="ledger-sheet">
+      <div class="ledger-header">
+        <h2 id="ledger-title">Postmark Ledger</h2>
+        <button id="ledger-close-btn" type="button" class="chrome-btn" aria-label="Close ledger">Close</button>
+      </div>
+      <p class="ledger-summary" id="ledger-summary">Inspect envelopes, postcards, and tools in the drawer.</p>
+      <ul class="ledger-list" id="ledger-list"></ul>
+    </div>
+  </dialog>
 
   <script>
-    // Tell the shared loader.js to load THIS page's manifest instead of
-    // chapter one's. IMPORTANT: this path is resolved relative to
-    // js/loader.js's own URL (same rule as a static import), NOT relative
-    // to this page — loader.js lives one level up from the project root,
-    // so one ../ reaches the root, then pages/chapter-two/manifest.js from
-    // there. (Using two ../ here looks "more correct" for a page two
-    // levels deep, but it isn't: it would only work by accident when
-    // served from a domain root, since URLs silently clamp extra ../ at
-    // the root — and silently break once this site is served from a
-    // GitHub Pages project subpath, e.g. username.github.io/postcard/.)
     window.POSTCARD_MANIFEST = '../pages/chapter-two/manifest.js';
   </script>
+  <script type="module" src="../../js/parallax.js"></script>
   <script type="module" src="../../js/loader.js"></script>
   <script type="module" src="../../js/rustle.js"></script>
   <script type="module" src="../../js/drawer.js"></script>
